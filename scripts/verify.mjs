@@ -62,10 +62,11 @@ const TAG = /[▲●○]/;
 console.log('2. Source marks in content.js (team-only, never shown)');
 const content = await import(join(root, 'src/content.js'));
 let numerals = 0;
+// skipped: chemical equations (their digits are not quantities) and the colour names in atoms.key
 const walk = (v, path) => {
   if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${path}[${i}]`));
   if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => walk(x, `${path}.${k}`));
-  if (typeof v !== 'string' || /\.(id|href|name|type|autocomplete|externalFormUrl)$/.test(path)) return;
+  if (typeof v !== 'string' || /\.(id|href|name|type|autocomplete|externalFormUrl|equation|scene)$|\.key\[\d+\]\[0\]$/.test(path)) return;
   let b = v.replace(/\[\[[^\]]*\]\]/g, ' '); // citations
   for (const re of ALLOW) b = b.replace(re, ' ');
   for (const m of b.matchAll(/\d[\d.,]*/g)) {

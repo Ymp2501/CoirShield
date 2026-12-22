@@ -116,6 +116,21 @@ export const zones = [
     head: 'Iron stops first.',
     material: 'Iron-removal granules',
     stops: 'Iron stops here', // label on the 3D puck
+    detail: 'Groundwater here carries far more dissolved iron than arsenic. Left in the water, the iron would use up the next layer before the arsenic got to it. So these granules take it out first, as rust that stays on the grain.',
+    note: 'Iron-removal granules. Designed to take out about 98% ○ of the dissolved iron.',
+    tag: 'Dissolved iron turns to rust and stays on the grains.', // hover label on the 3D puck
+    atoms: {
+      scene: 'iron',
+      title: 'Up close: iron turns to rust',
+      steps: [
+        { title: 'It arrives dissolved', text: 'Each iron ion, Fe²⁺, travels wrapped in water molecules. You can’t see it, and a sieve can’t catch it.' },
+        { title: 'Oxygen takes an electron', text: 'The splash plate mixes air into the water. Oxygen pulls an electron off the iron, and Fe²⁺ becomes Fe³⁺.' },
+        { title: 'It turns solid', text: 'Fe³⁺ barely dissolves in water like this. It comes out as solid iron hydroxide and coats the grain.' },
+      ],
+      equation: '4Fe²⁺ + O₂ + 10H₂O → 4Fe(OH)₃ + 8H⁺',
+      alt: 'Animated model of a dissolved iron ion losing an electron to oxygen, then settling on the surface of a grain as solid iron hydroxide.',
+      key: [['Fe2', 'Dissolved iron, Fe²⁺'], ['Fe3', 'Iron, Fe³⁺'], ['O', 'Oxygen'], ['H', 'Hydrogen']],
+    },
     plain: 'Takes dissolved iron out of the water first, so it cannot use up the arsenic chemistry in the next zone.',
     target: 'Designed to take out about 98% ○ of dissolved iron (Fe²⁺) before the water reaches Zone 1. That protects the arsenic zone; we do not claim it as a health benefit.',
     chemistryTitle: 'The chemistry',
@@ -133,6 +148,21 @@ export const zones = [
     head: 'Then arsenic.',
     material: 'Coconut-shell biochar',
     stops: 'Arsenic stops here', // label on the 3D puck
+    detail: 'Arsenic is the hard one. In this groundwater most of it carries no electric charge, so there is little for a filter to grab. The biochar holds two minerals side by side. Manganese oxide turns the arsenic into a charged form, and iron oxide locks that form in place.',
+    note: 'Coconut-shell biochar. The only layer designed to capture arsenic.',
+    tag: 'Manganese oxide changes the arsenic, iron oxide holds it.',
+    atoms: {
+      scene: 'arsenic',
+      title: 'Up close: arsenic gets a handle',
+      steps: [
+        { title: 'It drifts in with no charge', text: 'Arsenic arrives as As(III), one arsenic atom holding three OH groups. With no charge, nothing pulls it to a surface.' },
+        { title: 'Manganese oxide takes two electrons', text: 'As(III) becomes As(V), called arsenate, which does carry a charge. A little manganese is let go as Mn²⁺.' },
+        { title: 'Iron oxide locks it in', text: 'The arsenate binds to two iron atoms at once, through oxygen atoms they share.' },
+      ],
+      equation: 'MnO₂ + H₃AsO₃ + 2H⁺ → Mn²⁺ + H₃AsO₄ + H₂O',
+      alt: 'Animated model of an uncharged arsenic molecule giving two electrons to manganese oxide, then bonding to two iron atoms on the iron oxide beside it.',
+      key: [['As3', 'Arsenic, As(III)'], ['As5', 'Arsenic, As(V)'], ['Mn4', 'Manganese'], ['Fe3', 'Iron'], ['O', 'Oxygen'], ['H', 'Hydrogen']],
+    },
     plain: 'Changes arsenic into a form that sticks, then holds on to it, all on one surface.',
     target: 'The only zone designed to capture arsenic.',
     chemistryTitle: 'The chemistry',
@@ -150,6 +180,21 @@ export const zones = [
     head: 'Lead goes last.',
     material: 'Treated coconut coir',
     stops: 'Lead stops here', // label on the 3D puck
+    detail: 'Lead carries a positive charge. The coconut fibre is treated so that its surface carries negative ones, so the lead is pulled in and held. The same sites catch manganese let go by the layer above, and a little silver stops slime growing inside the puck.',
+    note: 'Treated coconut coir. Designed to capture lead.',
+    tag: 'Negative sites on the fibre pull in positive lead.',
+    atoms: {
+      scene: 'lead',
+      title: 'Up close: opposites attract',
+      steps: [
+        { title: 'The fibre is lined with negative sites', text: 'Treating the coir gives it carboxylate groups, –COO⁻. Each is a carbon with two oxygens and one negative charge.' },
+        { title: 'Lead is pulled in', text: 'Pb²⁺ carries two positive charges. As it nears the fibre it sheds the water around it.' },
+        { title: 'Two sites hold it', text: 'It takes two –COO⁻ groups to balance one Pb²⁺. Nearby sites catch manganese, Mn²⁺, in the same way.' },
+      ],
+      equation: '2 R–COO⁻ + Pb²⁺ → (R–COO)₂Pb',
+      alt: 'Animated model of a lead ion drawn towards two negatively charged groups on a coconut fibre, which close around it and hold it.',
+      key: [['Pb', 'Lead, Pb²⁺'], ['Mn2', 'Manganese, Mn²⁺'], ['C', 'Carbon'], ['O', 'Oxygen'], ['H', 'Hydrogen']],
+    },
     plain: 'Coconut fibre with negatively charged sites captures lead last, and mops up any manganese released upstream. A little silver stops slime growing inside the puck.',
     target: 'Designed to capture lead (Pb²⁺).',
     validatedTarget: 'We measured 1.3 mmol/g ▲ of binding sites on the fibre.',
@@ -198,6 +243,20 @@ export const pages = {
       open: 'Look inside',
       close: 'Close the puck',
       alt: 'The Coir-Shield puck: a deep green ribbed shell with a perforated lid. It opens to show three layers: brown iron-removal granules on top, black coconut-shell biochar in the middle and golden coconut coir at the bottom.',
+      mesh: {
+        name: 'Mesh', // hover label
+        tag: 'Keeps the layers apart and lets the water through.',
+        title: 'A mesh keeps them apart.',
+        text: 'There is one between each pair of layers. Water passes through it, the grains don’t.',
+        points: [
+          { title: 'It keeps the order', text: 'If the layers mixed, iron would reach the arsenic layer. The mesh keeps each one in its place.' },
+          { title: 'It spreads the water', text: 'Water leaves each layer across the whole width, not down one channel.' },
+          { title: 'It holds the grains back', text: 'Loose bits of biochar stay in the puck and out of the water below.' },
+        ],
+      },
+      steps: ['Iron', 'Mesh', 'Arsenic', 'Lead'], // jump buttons under the scene
+      stepsLabel: 'Jump to a layer',
+      modelNote: 'A model, not to scale.',
       end: {
         title: 'One puck. The order is the invention.',
         text: 'Take the iron out first, or it uses up the arsenic chemistry. Catch lead last, where the coir also mops up any manganese released upstream. The puck is 9 cm ○ across, and water finds its own way through, at a designed 3–4 litres an hour ○.',
@@ -206,15 +265,21 @@ export const pages = {
 
     glasses: {
       title: 'Which one would you drink?',
-      text: 'One of these glasses is over the World Health Organization guideline of 10 µg/L ● for arsenic. Take a guess, then test them.',
-      alt: 'Illustration of two identical glasses of clear water, labelled A and B. They look exactly the same.',
+      text: 'One of these glasses is over the World Health Organization guideline of 10 µg/L ● for arsenic. Pick one.',
+      alt: 'A clear glass tumbler of water. It looks the same as the other one.',
       labels: ['A', 'B'],
-      captions: ['Looks clear', 'Looks clear'],
-      results: ['Below the limit', 'Above the limit'],
-      testButton: 'Test the water',
+      pick: 'Glass',
+      results: ['Under the limit', 'Over the limit'],
+      picked: [
+        'You picked A, the one under the limit. But nothing you could see told you that.',
+        'You picked B, the one over the limit. Nothing about it gave it away.',
+      ],
+      after: 'That is why we begin with a free test of each household’s own water.',
+      staticText: 'It is B. Nothing about it gives it away, which is why we begin with a free test of each household’s own water.', // shown when scripts are off
+      lens: ['Water', 'Water with arsenic in it'],
+      lensAlt: ['Magnified model: only water molecules.', 'Magnified model: arsenic molecules among the water molecules.'],
       resetButton: 'Start again',
-      revealText: 'It was B. Nothing about it gave it away, which is why we begin with a free test of each household’s own water.',
-      note: 'An illustration, not a real test result.',
+      note: 'An illustration, not a real test result. The arsenic is drawn far more crowded than it would really be.',
     },
 
     problem: {

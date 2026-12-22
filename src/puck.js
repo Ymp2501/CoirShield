@@ -46,29 +46,40 @@ function icosphere(sub_) {
   }
   return { v, f };
 }
-/** Lumpy stone. flat = faceted (char), otherwise smooth (granule). */
-function stone(seed, detail, rough, flat) {
+/** Lumpy stone. Char is faceted in the shader, sand stays smooth. */
+function stone(seed, detail, rough) {
   const { v, f } = icosphere(detail), r = rng(seed);
   const bumps = Array.from({ length: 7 }, () => ({ d: norm([r() - 0.5, r() - 0.5, r() - 0.5]), a: (r() - 0.45) * rough }));
   const pts = v.map((p) => { let k = 1; for (const b of bumps) k += b.a * Math.max(0, dot(p, b.d)) ** 2; return p.map((c) => c * k); });
-  const pos = [], nor = [];
   const vn = pts.map(() => [0, 0, 0]);
   for (const t of f) { const n = cross(sub(pts[t[1]], pts[t[0]]), sub(pts[t[2]], pts[t[0]])); for (const i of t) for (let c = 0; c < 3; c++) vn[i][c] += n[c]; }
-  for (const t of f) { const fn = norm(cross(sub(pts[t[1]], pts[t[0]]), sub(pts[t[2]], pts[t[0]]))); for (const i of t) { pos.push(...pts[i]); nor.push(...(flat ? fn : norm(vn[i]))); } }
-  return { pos, nor };
+  return { pos: pts.flat(), nor: vn.map(norm).flat(), idx: f.flat() };
 }
 /** A hair-thin coir fibre along x, with a natural curl and a kink or two. */
 function fibre(seed) {
-  const r = rng(seed * 31 + 7), N = 11, S = 3, pos = [], nor = [], ring = [], c1 = r() * TAU, c2 = r() * TAU, b = 0.1 + r() * 0.3, k = (r() - 0.5) * 0.12;
+  const r = rng(seed * 31 + 7), N = 9, S = 3, pos = [], nor = [], idx = [], c1 = r() * TAU, c2 = r() * TAU, b = 0.1 + r() * 0.3, k = (r() - 0.5) * 0.12;
   for (let i = 0; i <= N; i++) {
     const t = i / N - 0.5, c = [t, 0.03 * Math.sin(t * 7 + c1) + 0.014 * Math.sin(t * 19 + c2), -b * t * t + 0.03 * Math.sin(t * 11 + c2) + k * Math.max(0, t - 0.15)], rad = 0.0044 * (1 - 0.75 * Math.abs(t * 2) ** 3);
-    ring.push(Array.from({ length: S }, (_, j) => { const a = (j / S) * TAU, n = [0, Math.cos(a), Math.sin(a)]; return { p: [c[0], c[1] + n[1] * rad, c[2] + n[2] * rad], n }; }));
+    for (let j = 0; j < S; j++) { const a = (j / S) * TAU, n = [0, Math.cos(a), Math.sin(a)]; pos.push(c[0], c[1] + n[1] * rad, c[2] + n[2] * rad); nor.push(...n); }
   }
-  for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) {
-    const a = ring[i][j], b2 = ring[i + 1][j], c = ring[i + 1][(j + 1) % S], d = ring[i][(j + 1) % S];
-    for (const q of [a, b2, c, a, c, d]) { pos.push(...q.p); nor.push(...q.n); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b2 = a + S, c = (i + 1) * S + ((j + 1) % S), d = i * S + ((j + 1) % S); idx.push(a, b2, c, a, c, d); }
+  return { pos, nor, idx };
+}
+/** Woven wire cloth: wires in two directions, passing over and under each other. */
+function weave(y, R, g, wire) {
+  const pos = [], nor = [], idx = [], n = Math.floor(R / g), S = 4;
+  for (const flip of [0, 1]) for (let k = -n; k <= n; k++) {
+    const off = k * g, half = Math.sqrt(Math.max(0, R * R - off * off)), m = Math.max(2, Math.ceil((half * 2) / (g / 3)));
+    for (let i = 0; i <= m; i++) {
+      const t = -half + (2 * half * i) / m, w = Math.cos((t / g) * Math.PI + (k + flip) * Math.PI) * wire * 0.95, base = pos.length / 3;
+      for (let j = 0; j < S; j++) {
+        const a = (j / S) * TAU + 0.6, u = Math.cos(a), v = Math.sin(a);
+        pos.push(flip ? off + u * wire : t, y + w + v * wire, flip ? t : off + u * wire); nor.push(flip ? u : 0, v, flip ? 0 : u);
+        if (i < m) { const A = base + j, B = base + ((j + 1) % S); idx.push(A, A + S, B, B, A + S, B + S); }
+      }
+    }
   }
-  return { pos, nor };
+  return { pos, nor, idx };
 }
 /** Revolve a profile [[r,y],...]. flute(y) adds grip ribs. a0..a1 limits the sweep. */
 function lathe(profile, seg, { flute = null, a0 = 0, a1 = TAU, crease = 0.6 } = {}) {
@@ -108,31 +119,32 @@ const offAt = (w, s) => {
   return -CAP * s;
 };
 
+const SECT = 10, sector = (x, z) => Math.floor(((Math.atan2(x, z) / TAU + 1) % 1) * SECT) % SECT, packs = () => ({ side: Array.from({ length: SECT }, () => []), top: [] });
 const bump = (a, b) => Math.sin(a * 7.1 + b * 3.3) * 0.5 + Math.sin(a * 3.7 - b * 8.9 + 1.7) * 0.5;
 /** Loose bed: grains over the side and top of a zone. shape(r) gives the per-grain stretch. */
 function packGrains(zone, gap, size, colours, seed, shape, deep = 1) {
-  const r = rng(seed), out = [], z = ZONE[zone];
-  const add = (x, y, zz, k) => {
+  const r = rng(seed), out = packs(), z = ZONE[zone];
+  const add = (x, y, zz, k, top) => {
     const s = size * k * (0.55 + 1.15 * r() ** 2.2), c = colours[(r() * colours.length) | 0], v = 0.65 + r() * 0.65, [a, b, d] = shape(r);
-    out.push(x, y, zz, s * a, s * b, s * d, ...quat(r), c[0] * v, c[1] * v, c[2] * v, 1);
+    (top ? out.top : out.side[sector(x, zz)]).push(x, y, zz, s * a, s * b, s * d, ...quat(r), c[0] * v, c[1] * v, c[2] * v, 1);
   };
   for (let q = 0; q < deep; q++) {
     const R = 0.945 - size * 0.75 - q * gap * 0.55, nA = Math.round((TAU * R) / gap), nY = Math.round((z.hi - z.lo) / (gap * 0.86));
     for (let j = 0; j < nY; j++) for (let i = 0; i < nA; i++) {
       const a = ((i + (j & 1) * 0.5 + (r() - 0.5) * 0.9) / nA) * TAU, d = R + (r() - 0.5) * gap * 0.7;
-      add(Math.sin(a) * d, z.lo + ((j + 0.5 + (r() - 0.5) * 0.9) / nY) * (z.hi - z.lo), Math.cos(a) * d, 1);
+      add(Math.sin(a) * d, z.lo + size * 0.6 + ((j + 0.5 + (r() - 0.5) * 0.9) / nY) * (z.hi - z.lo - size * 0.9), Math.cos(a) * d, 1);
     }
   }
   const n = Math.ceil(0.94 / gap);
   for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
     const x = (i + (j & 1) * 0.5 + (r() - 0.5) * 0.9) * gap, zz = (j + (r() - 0.5) * 0.9) * gap * 0.87;
-    if (Math.hypot(x, zz) < 0.935) add(x, z.hi - size * 0.4 + bump(x * 2, zz * 2) * 0.014 + (r() - 0.5) * gap * 0.35, zz, 1.05);
+    if (Math.hypot(x, zz) < 0.935) add(x, z.hi - size * 0.4 + bump(x * 2, zz * 2) * 0.014 + (r() - 0.5) * gap * 0.35, zz, 1.05, true);
   }
   return out;
 }
 /** Matted coir: fibres run in loose bundles, mostly around the puck, with strays and pith dust. */
 function packFibres(n, seed) {
-  const r = rng(seed), out = [], z = ZONE[2], cs = ['#7d5636', '#66452c', '#927048', '#513722', '#a88a62', '#6f4c31', '#85613f'].map(hex);
+  const r = rng(seed), out = packs(), z = ZONE[2], cs = ['#7d5636', '#66452c', '#927048', '#513722', '#a88a62', '#6f4c31', '#85613f'].map(hex);
   let a = 0, y = 0, d = 0, yaw = 0, tilt = 0, c = cs[0], left = 0, side = true;
   for (let i = 0; i < n; i++) {
     if (left-- <= 0) {
@@ -143,7 +155,7 @@ function packFibres(n, seed) {
     const A = a + (r() - 0.5) * 0.12, Y = y + (r() - 0.5) * 0.035, D = d + (r() - 0.5) * 0.03, yw = yaw + (A - a) + (r() - 0.5) * 0.35, tl = tilt + (r() - 0.5) * 0.4, L = (side ? 0.28 : 0.4) + r() * 0.5;
     const cy = Math.cos(yw / 2), sy = Math.sin(yw / 2), cz = Math.cos(tl / 2), sz = Math.sin(tl / 2), v = 0.55 + r() * 0.8, th = 0.6 + r() * 0.9;
     const yy = side ? clamp(Y, z.lo + Math.abs(Math.sin(tl)) * L * 0.42, z.hi - Math.abs(Math.sin(tl)) * L * 0.42) : Y;
-    out.push(Math.sin(A) * D, yy, Math.cos(A) * D, L, th, th, sy * sz, sy * cz, cy * sz, cy * cz, c[0] * v, c[1] * v, c[2] * v, 1);
+    (side ? out.side[sector(Math.sin(A), Math.cos(A))] : out.top).push(Math.sin(A) * D, yy, Math.cos(A) * D, L, th, th, sy * sz, sy * cz, cy * sz, cy * cz, c[0] * v, c[1] * v, c[2] * v, 1);
   }
   return out;
 }
@@ -166,19 +178,18 @@ void main(){
   gl_Position = (uShadow ? uSVP : uVP)*vec4(w,1.);
 }`;
 const FS = `#version 300 es
-precision highp float; precision highp sampler2DShadow;
+precision highp float; precision highp sampler2DShadow; precision highp sampler3D;
 in vec3 vW, vN, vL, vT; in vec4 vC, vS;
 uniform vec3 uEye, uKey; uniform sampler2DShadow uMap; uniform bool uShadow;
 uniform int uKind; // 0 stone 1 char 2 fibre 3 shell 4 cap 5 mesh 6 core 7 water 8 metal 9 cut face
-uniform float uCut, uDim, uLo, uHi, uSeed; uniform vec3 uTint;
+uniform float uCut, uDim, uLo, uHi, uSeed; uniform vec3 uTint; uniform sampler3D uNoise; uniform float uRot; uniform vec2 uRes; uniform bool uFlat;
 out vec4 o;
 float h(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
-float ns(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
-float fb(vec3 p){ return .55*ns(p)+.3*ns(p*2.13)+.15*ns(p*4.37); }
-// surface relief that fades out before it can shimmer
-vec3 relief(vec3 N, vec3 p, float f, float a){ a *= clamp(1.25-length(fwidth(p))*f*.9,0.,1.); if(a<.004) return N; vec3 q=p*f; float e=.35, b=fb(q);
-  return normalize(N - a*(vec3(fb(q+vec3(e,0,0)),fb(q+vec3(0,e,0)),fb(q+vec3(0,0,e)))-b)/e); }
+float ns(vec3 p){ return texture(uNoise,p/64.).r; }
+float fb(vec3 p){ return .6*ns(p)+.4*ns(p*2.13); }
+vec3 gr(vec3 p){ return texture(uNoise,p/64.).gba-.5; }
+// surface relief; the texture's own mip levels fade it out before it can shimmer
+vec3 relief(vec3 N, vec3 p, float f, float a){ vec3 g = 1.5*gr(p*f)+1.4*gr(p*f*2.13); float c=cos(uRot), s=sin(uRot); g = vec3(c*g.x+s*g.z, g.y, -s*g.x+c*g.z); return normalize(N - a*g); }
 vec3 env(vec3 d, float r){
   vec3 c = mix(vec3(.34,.27,.2), vec3(.86,.9,.92), smoothstep(-.5-r,.6+r,d.y));
   float a = smoothstep(.62-r*.5,.9+r*.1,dot(d,normalize(vec3(-.75,.55,.5))));
@@ -191,16 +202,16 @@ float shade(vec3 n){
   for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) t += texture(uMap, s+vec3(vec2(x,y)/900.,0.));
   return t/9.;
 }
-bool hole(vec2 p, float g, float r, float lim){
-  if(length(p)>lim) return false; vec2 q = vec2(p.x/g, p.y/(g*.866)); float row = floor(q.y+.5);
-  float cx = q.x - .5*mod(row,2.); vec2 d = vec2((cx-floor(cx+.5))*g, (q.y-row)*g*.866); return length(d) < r;
+// distance to the edge of the nearest hole (negative inside it)
+float hole(vec2 p, float g, float r, float lim){
+  vec2 q = vec2(p.x/g, p.y/(g*.866)); float row = floor(q.y+.5), cx = q.x - .5*mod(row,2.);
+  vec2 k = vec2(floor(cx+.5)+.5*mod(row,2.), row)*vec2(g,g*.866); return length(k)>lim ? 1. : length(p-k)-r;
 }
 void main(){
   if(uKind==3 && abs(atan(vW.x,vW.z)) < uCut*3.1416) discard;
-  if(uKind==4 && hole(vL.xz,.118,.034,.84)) discard;
-  if(uKind==5 && hole(vL.xz,.036,.0125,.945)) discard;
+  float hd = 1., cover = 1.; if(uKind==4){ hd = hole(vL.xz,.118,.034,.84); cover = clamp(hd/max(fwidth(length(vL.xz))*1.2+fwidth(vL.x)*.6,1e-4)+.5,0.,1.); if(cover<.02) discard; }
   if(uShadow){ o = vec4(1); return; }
-  vec3 N = normalize(vN), V = normalize(uEye-vW); if(dot(N,V)<0. && uKind!=0 && uKind!=1) N = -N;
+  vec3 N = uFlat ? normalize(cross(dFdx(vW),dFdy(vW))) : normalize(vN), V = normalize(uEye-vW); if(uFlat && dot(N,V)<0.) N=-N; if(dot(N,V)<0. && uKind!=0 && uKind!=1) N = -N;
   vec3 A = vC.rgb*uTint; float rough = .75, f0 = .04, ao = 1.;
   float rad = length(vL.xz);
   if(uKind<=2){
@@ -212,11 +223,12 @@ void main(){
     N = relief(N, vL, 120., .55); rough = mix(.5,.92,stain); f0=.035; A += .05*pow(max(dot(N,V),0.),3.)*(1.-stain); }
   if(uKind==1){ // porous char: dead matte, with the odd glassy fracture
     float pore = fb(vL*70.), ash = smoothstep(.6,.85,fb(vL*11.+4.)); A *= .35+1.1*pore; A = mix(A, vec3(.085,.075,.066), ash*.45); A = mix(A, vec3(.12,.05,.022), smoothstep(.7,.86,fb(vL*23.))*.35);
-    N = relief(N, vL, 85., .95); float glass = step(.8, h(floor(vN*3.1+vC.rgb*900.))); rough = mix(.92,.34,glass*.8); f0 = mix(.03,.075,glass); ao *= mix(.55,1.,smoothstep(.25,.6,pore)); }
+    N = relief(N, vL, 85., .95); float glass = step(.8, h(floor(N*2.2+vC.rgb*900.))); rough = mix(.92,.34,glass*.8); f0 = mix(.03,.075,glass); ao *= mix(.55,1.,smoothstep(.25,.6,pore)); }
   if(uKind==2){ A *= .6+.75*ns(vL*vec3(55.,90.,55.)); rough=.8; f0=.03; }
   if(uKind==3||uKind==4){ // moulded bio-composite with flecks of fibre in it
     float fl = smoothstep(.71,.8,ns(vec3(vL.x*70.+vL.z*44.,vL.y*170.,vL.z*70.-vL.x*44.))) ; A = mix(A, vec3(.16,.13,.07), fl*.1); A *= .93+.14*fb(vL*9.); N = relief(N, vL, 130., .07); rough=.5+.12*fb(vL*30.); }
-  if(uKind==5){ rough=.38; f0=.3; }
+  if(uKind==5){ rough=.34; f0=.42; ao=.85; }
+  if(uKind==4) ao = mix(.35,1.,smoothstep(0.,.014,hd));
   if(uKind==6){ // packed bed behind the loose grains
     float f = uSeed<.5?125.:uSeed<1.5?48.:60.; vec3 p = uSeed>1.5? vec3(vL.x*14.,vL.y*70.,vL.z*14.) : vL*f; float g = fb(p*(uSeed>1.5?1.3:1.)); A *= .25+1.3*g*g; N = relief(N, vL, f, .9); rough=.95; f0=.02; ao=.5*smoothstep(.25,.6,g)+.12; }
   if(uKind==7){ // clear water: bends light, so it reads by its edge and its glint
@@ -232,14 +244,14 @@ void main(){
   vec3 H = normalize(V+uKey); float sp = pow(max(dot(N,H),0.), mix(220.,8.,rough)); c += vec3(3.,2.8,2.5)*sp*f0*mix(5.,1.2,rough)*sh*nl;
   if(uKind==2){ vec3 T = normalize(vT); float tl = dot(T,uKey), tv = dot(T,V), kj = pow(max(sqrt(1.-tl*tl)*sqrt(1.-tv*tv)-tl*tv,0.),28.); c += A*vec3(1.5,1.35,1.1)*kj*sh*ao; }
   c *= uDim*.92; c = (c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
-  o = vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);
+  o = vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),cover);
 }`.replace('rust: ', '');
 const GVS = `#version 300 es
 layout(location=0) in vec3 aP; uniform mat4 uVP; uniform float uY; out vec2 v; void main(){ v=aP.xz; gl_Position=uVP*vec4(aP.x*4.,uY,aP.z*4.,1.); }`;
 const GFS = `#version 300 es
-precision highp float; in vec2 v; uniform float uA; out vec4 o;
+precision highp float; in vec2 v; uniform float uA; uniform vec2 uRes; out vec4 o;
 void main(){ vec2 p=v*4.; float c=exp(-pow(max(length(p)-.86,0.)*5.5,1.15)); vec2 q=(p-vec2(.62,-.42))*mat2(.8,.5,-.5,.8); float s=exp(-dot(q*vec2(.85,.62),q*vec2(.85,.62))*1.05);
- float a=(c*.55+s*.32)*uA; o=vec4(vec3(.13,.09,.06)*a,a); }`;
+ vec2 e=gl_FragCoord.xy/uRes; float a=(c*.55+s*.32)*uA*smoothstep(0.,.16,e.y)*smoothstep(1.,.93,e.x); o=vec4(vec3(.13,.09,.06)*a,a); }`;
 
 /* ------------------------------------------------------------- controller */
 export async function createPuck(canvas, opts = {}) {
@@ -271,33 +283,36 @@ export async function createPuck(canvas, opts = {}) {
     for (const [d, l] of [[g.pos, 0], [g.nor, 1]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); vb(d, l, 3); }
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(inst), dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
     [[2, 3, 0], [3, 3, 12], [4, 4, 24], [5, 4, 40]].forEach(([l, s, o]) => { vb(null, l, s, 56, o); gl.vertexAttribDivisor(l, 1); });
-    return { vao, n: g.pos.length / 3, i: inst.length / 14, ib };
+    if (g.idx) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.idx), gl.STATIC_DRAW); }
+    gl.bindVertexArray(null);
+    return { vao, n: g.idx ? g.idx.length : g.pos.length / 3, x: !!g.idx, i: inst.length / 14, ib };
   };
-  const split = (inst, n) => Array.from({ length: n }, (_, k) => { const o = []; for (let i = k * 14; i < inst.length; i += 14 * n) o.push(...inst.slice(i, i + 14)); return o; });
+  // one draw per visible sector, cycling through a few shapes so no two neighbours match
+  const parcels = (pack, shapes, o = {}) => [...pack.side.map((d, k) => ({ ...o, k, m: mesh(shapes[k % shapes.length], d) })), ...[0, 1, 2].map((t) => { const d = []; for (let i = t * 14; i < pack.top.length; i += 42) for (let c = 0; c < 14; c++) d.push(pack.top[i + c]); return { ...o, k: -1, m: mesh(shapes[(t + 1) % shapes.length], d) }; })];
 
   /* the parts */
   const breathe = () => new Promise((ok) => setTimeout(ok)); // hand the page back between parts
   const small = Math.min(screen.width, screen.height) < 600;
   const q = small ? 1.18 : 1, blob = (r) => [0.75 + r() * 0.6, 0.6 + r() * 0.5, 0.75 + r() * 0.6], shard = (r) => { const l = 0.7 + r() * 0.8; return [l, 0.35 + r() * 0.6, 0.55 + r() * 0.6]; };
   await breathe();
-  const g0 = split(packGrains(0, 0.0158 * q, 0.0102 * q, ['#9c7348', '#8a5f38', '#a98357', '#7b5030', '#94693f', '#b79a72', '#6b472b', '#8c7558'].map(hex), 5, blob), 4);
+  const g0 = packGrains(0, 0.0158 * q, 0.0102 * q, ['#9c7348', '#8a5f38', '#a98357', '#7b5030', '#94693f', '#b79a72', '#6b472b', '#8c7558'].map(hex), 5, blob);
   await breathe();
-  const fine = split(packGrains(1, 0.03 * q, 0.02 * q, ['#262524', '#191919', '#302e2c', '#1f1e1e', '#3a3632'].map(hex), 9, shard), 4);
+  const fine = packGrains(1, 0.03 * q, 0.02 * q, ['#262524', '#191919', '#302e2c', '#1f1e1e', '#3a3632'].map(hex), 9, shard);
   await breathe();
-  const lump = split(packGrains(1, 0.085 * q, 0.04 * q, ['#242322', '#1a1a1a', '#2d2b29'].map(hex), 15, shard), 3);
+  const lump = packGrains(1, 0.085 * q, 0.04 * q, ['#242322', '#1a1a1a', '#2d2b29'].map(hex), 15, shard);
   await breathe();
-  const g2 = split(packFibres(small ? 5200 : 7600, 21), 6);
+  const g2 = packFibres(small ? 5200 : 8200, 21);
   const pith = packGrains(2, 0.04 * q, 0.0048, ['#5a3a22', '#6e4a2c', '#432a18'].map(hex), 41, shard);
   await breathe();
   const layers = [
-    { kind: 0, zone: 0, m: g0.map((d, i) => mesh(stone(i + 3, 0, 0.9, i % 2 === 0), d)) },
-    { kind: 1, zone: 1, m: [...fine.map((d, i) => mesh(stone(i + 31, 0, 1.3, true), d)), ...lump.map((d, i) => mesh(stone(i + 61, 1, 1.5, true), d))] },
-    { kind: 2, zone: 2, m: [...g2.map((d, i) => mesh(fibre(i + 2), d)), mesh(stone(5, 0, 1, true), pith)], wrap: 6 },
+    { kind: 0, parts: parcels(g0, [3, 4, 5, 6].map((i) => stone(i, 0, 0.9))) },
+    { kind: 1, parts: [...parcels(fine, [31, 32, 33, 34].map((i) => stone(i, 0, 1.3)), { flat: true }), ...parcels(lump, [61, 62, 63].map((i) => stone(i, 1, 1.5)), { flat: true })] },
+    { kind: 2, parts: [...parcels(g2, [2, 3, 4, 5, 6].map(fibre), { wrap: true }), ...parcels(pith, [stone(5, 0, 1)], { flat: true })] },
   ];
   await breathe();
   const sr = rng(77), silver = [];
   for (let i = 0; i < 46; i++) { const a = sr() * TAU, d = sr() < 0.6 ? 0.93 : Math.sqrt(sr()) * 0.85, s = 0.003 + sr() * 0.004; silver.push(Math.sin(a) * d, d > 0.9 ? mix(-0.52, -0.25, sr()) : -0.212, Math.cos(a) * d, s, s, s, 0, 0, 0, 1, 1, 1, 1, 1); }
-  const silverM = mesh(stone(4, 1, 0.1, false), silver);
+  const silverM = mesh(stone(4, 0, 0.1), silver);
   const cores = ZONE.map((z) => mesh(lathe([[0, z.lo + 0.012], [0.9, z.lo + 0.012], [0.915, z.lo + 0.03], [0.915, z.hi - 0.04], [0.9, z.hi - 0.022], [0, z.hi - 0.022]], 72)));
   const flute = (y) => (Math.abs(y + 0.09) < 0.36 ? 0.011 * smooth(clamp((0.36 - Math.abs(y + 0.09)) / 0.05)) : 0);
   const ys = Array.from({ length: 15 }, (_, i) => mix(-0.46, 0.28, i / 14));
@@ -311,12 +326,20 @@ export async function createPuck(canvas, opts = {}) {
   const capP = [[0, 0.605], [0.86, 0.605], [0.885, 0.612], [0.9, 0.64], [0.93, 0.655], [1.02, 0.655], [1.062, 0.64], [1.078, 0.615], [1.078, 0.585], [1.06, 0.572], [0.9, 0.572]];
   const capTop = mesh(merge([lathe(capP, 128), lathe([[0.9, 0.575], [0, 0.575]], 64)]));
   const capBot = mesh(merge([lathe(capP.map(([r, y]) => [r, -y]).reverse(), 128), lathe([[0, -0.575], [0.9, -0.575]], 64)]));
-  const sieve = [0.2, -0.2].map((y) => mesh(merge([lathe([[0, y - 0.006], [0.965, y - 0.006], [0.985, y - 0.012], [0.985, y + 0.012], [0.965, y + 0.006], [0, y + 0.006]], 96)])));
+  const sieve = [0.2, -0.2].map((y) => [mesh(weave(y, 0.955, small ? 0.055 : 0.046, 0.0058)), mesh(lathe([[0.945, y - 0.013], [0.982, y - 0.013], [0.986, y - 0.009], [0.986, y + 0.009], [0.982, y + 0.013], [0.945, y + 0.013], [0.945, y - 0.013]], 96))]);
   const cutFace = mesh({ pos: [0, -0.57, 0.985, 0, -0.57, 1.06, 0, 0.57, 1.06, 0, -0.57, 0.985, 0, 0.57, 1.06, 0, 0.57, 0.985], nor: Array(6).fill([1, 0, 0]).flat() });
-  const ball = stone(1, 2, 0, false);
+  const ball = stone(1, 2, 0);
   const NW = small ? 80 : 150, NM = 14;
   const water = mesh(ball, new Array(NW * 14).fill(0), true), metal = mesh(ball, new Array(NM * 3 * 14).fill(0), true);
   const plane = mesh({ pos: [-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, 1], nor: Array(6).fill([0, 1, 0]).flat() });
+
+  /* 64-cube of value noise: r = value, gba = its slope */
+  await breathe();
+  const NQ = 64, nr = rng(9001), val = new Uint8Array(NQ ** 3).map(() => nr() * 256), vox = new Uint8Array(NQ ** 3 * 4), at = (x, y, z) => val[((z & 63) << 12) | ((y & 63) << 6) | (x & 63)];
+  for (let z = 0, i = 0; z < NQ; z++) for (let y = 0; y < NQ; y++) for (let x = 0; x < NQ; x++, i += 4) { vox[i] = at(x, y, z); vox[i + 1] = 128 + (at(x + 1, y, z) - at(x - 1, y, z)) / 2; vox[i + 2] = 128 + (at(x, y + 1, z) - at(x, y - 1, z)) / 2; vox[i + 3] = 128 + (at(x, y, z + 1) - at(x, y, z - 1)) / 2; }
+  const noise = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, noise);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, NQ, NQ, NQ, 0, gl.RGBA, gl.UNSIGNED_BYTE, vox); gl.generateMipmap(gl.TEXTURE_3D);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.activeTexture(gl.TEXTURE0);
 
   /* shadow map */
   const SM = small ? 1024 : 2048;
@@ -340,7 +363,7 @@ export async function createPuck(canvas, opts = {}) {
   /* state: s = where we are, goal = where we are heading */
   const S = { cut: 0, spread: 0, elev: 0.36, dist: 8.2, ty: 0, sx: 0, sy: 0, flow: 0, ground: 1, ...(opts.start || {}) };
   const goal = { ...S };
-  let rot = opts.rot ?? 0.5, spin = 0, hover = 0, hoverGoal = 0, tiltX = 0, tiltY = 0, mx = 0, my = 0, time = 0, focus = -1, pinned = false;
+  let rot = opts.rot ?? 0.5, spin = 0, hover = 0, hoverGoal = 0, tiltX = 0, tiltY = 0, mx = 0, my = 0, time = 0, focus = -1, pinned = false, resting = false;
   const dimZ = [1, 1, 1];
   await breathe();
   let W = 0, H = 0, dpr = 1, quality = 1, slow = 0, jank = 0, calm = false, drew = false, raf = 0, last = 0, visible = true, dirty = true, VP = null, eye = [0, 0, 8], cur = {};
@@ -358,7 +381,8 @@ export async function createPuck(canvas, opts = {}) {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d);
   }
 
-  function draw() {
+  let tick = 0;
+  function draw(idle = false) {
     const hv = smooth(hover);
     const cut = Math.max(cur.cut, hv * 0.4), spread = Math.max(cur.spread, hv * 0.1), flow = Math.max(cur.flow, hv);
     const asp = W / H, fov = 0.48, fit = asp < 0.8 ? 1 : 1;
@@ -384,42 +408,55 @@ export async function createPuck(canvas, opts = {}) {
 
     const { p, u } = main;
     gl.useProgram(p); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-    gl.uniform3fv(u.uKey, KEY); gl.uniform3fv(u.uEye, eye); gl.uniformMatrix4fv(u.uSVP, false, SVP); gl.uniform1f(u.uCut, cut); gl.uniform1i(u.uMap, 0);
+    gl.uniform3fv(u.uKey, KEY); gl.uniform3fv(u.uEye, eye); gl.uniformMatrix4fv(u.uSVP, false, SVP); gl.uniform1f(u.uCut, cut); gl.uniform1i(u.uMap, 0); gl.uniform1i(u.uNoise, 1);
     const put = (m, kind, off, tint, dim = 1, r = rot, z = null) => {
       gl.uniform1i(u.uKind, kind); gl.uniform1f(u.uOff, off); gl.uniform3fv(u.uTint, tint); gl.uniform1f(u.uDim, dim); gl.uniform1f(u.uRot, r);
       if (z) { gl.uniform1f(u.uLo, z.lo); gl.uniform1f(u.uHi, z.hi); }
-      gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.i);
+      gl.bindVertexArray(m.vao);
+      if (m.x) gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.i); else gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.i);
     };
+    // how far round the side can be seen: all of the front, or just the open window
+    const seen = (spread > 0.12 || cut > 0.5 ? 1.52 : cut * Math.PI + 0.12) + Math.PI / SECT;
     const WHITE = [1, 1, 1], SHELL = [0.009, 0.07, 0.056], open = cut > 0.02 || spread > 0.01;
-    const scene = () => {
+    const scene = (shadow) => {
       layers.forEach((L, i) => {
         if (!open && i > 0) return;
         const z = ZONE[i], o = z.off * spread;
-        L.m.forEach((m, j) => { gl.uniform1i(u.uWrap, j < (L.wrap || 0) ? 1 : 0); put(m, L.kind, o, WHITE, dimZ[i], rot, z); }); gl.uniform1i(u.uWrap, 0); gl.uniform1f(u.uSeed, i);
+        for (const q of L.parts) {
+          if (q.k >= 0 && (!open || Math.abs(((((q.k + 0.5) / SECT) * TAU + rot + Math.PI * 101) % TAU) - Math.PI) > seen)) continue;
+          if (q.k < 0 && open && i > 0 && spread < 0.05) continue; // tops are covered until the layers part
+          gl.uniform1i(u.uWrap, q.wrap ? 1 : 0); gl.uniform1i(u.uFlat, q.flat ? 1 : 0); put(q.m, L.kind, o, WHITE, dimZ[i], rot, z);
+        }
+        gl.uniform1i(u.uWrap, 0); gl.uniform1i(u.uFlat, 0); gl.uniform1f(u.uSeed, i);
         put(cores[i], 6, o, [[0.3, 0.17, 0.08], [0.03, 0.028, 0.026], [0.2, 0.1, 0.045]][i], dimZ[i]);
       });
-      if (open) { put(silverM, 5, ZONE[2].off * spread, [0.95, 0.95, 0.95], dimZ[2]); put(sieve[0], 5, 0.46 * spread, [0.2, 0.205, 0.2]); put(sieve[1], 5, -0.46 * spread, [0.2, 0.205, 0.2]); }
+      if (open && !shadow) { put(silverM, 5, ZONE[2].off * spread, [0.95, 0.95, 0.95], dimZ[2]); sieve.forEach((pair, i) => pair.forEach((m) => put(m, 5, (i ? -0.46 : 0.46) * spread, [0.23, 0.24, 0.235]))); }
       if (cut < 0.99) {
         put(shell, 3, 0, SHELL);
         if (cut > 0.01) for (const s of [-1, 1]) put(cutFace, 9, 0, [0.012, 0.15, 0.12], 1, s * cut * Math.PI);
       }
+      if (!shadow) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ZERO, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
       put(capTop, 4, CAP * spread, SHELL); put(capBot, 4, -CAP * spread, SHELL);
+      if (!shadow) { gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.disable(gl.BLEND); }
       if (flow > 0.01) put(metal, 8, 0, WHITE, 1, 0);
     };
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+    // the shadow map is redrawn every other frame while the puck only idles; nobody can see the lag
+    if (!idle || (tick++ & 1) === 0) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1i(u.uShadow, 1);
-    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); scene(); gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); scene(true); gl.disable(gl.POLYGON_OFFSET_FILL);
+    }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bindTexture(gl.TEXTURE_2D, depth);
     const gA = cur.ground * (1 - clamp(spread * 4 - 0.4));
     if (gA > 0.01) {
       gl.useProgram(ground.p); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniformMatrix4fv(ground.u.uVP, false, VP); gl.uniform1f(ground.u.uY, -0.66 - CAP * spread); gl.uniform1f(ground.u.uA, gA);
+      gl.uniformMatrix4fv(ground.u.uVP, false, VP); gl.uniform1f(ground.u.uY, -0.66 - CAP * spread); gl.uniform1f(ground.u.uA, gA); gl.uniform2f(ground.u.uRes, canvas.width, canvas.height);
       gl.bindVertexArray(plane.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 1); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.useProgram(p);
     }
     gl.uniform1i(u.uShadow, 0); gl.uniformMatrix4fv(u.uVP, false, VP);
-    scene();
+    scene(false);
     if (flow > 0.01) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); put(water, 7, 0, [0.35, 0.72, 0.86], 1, 0); gl.depthMask(true); gl.disable(gl.BLEND); }
     listeners.forEach((fn) => fn(api));
   }
@@ -434,6 +471,10 @@ export async function createPuck(canvas, opts = {}) {
     const top = project(0, 0.66 + CAP * s, -0.75)[1], bot = project(0, -0.66 - CAP * s, 1.0)[1];
     if (y < top || y > bot) return null;
     const bend = Math.sqrt(1 - Math.min(1, ((x - c[0]) / R) ** 2));
+    if (s > 0.4) for (const i of [0, 1]) { // the meshes, once the layers have parted
+      const y0 = (i ? -1 : 1) * (0.2 + 0.46 * s), m = project(0, y0, 0)[1], a = project(0, y0, -0.98)[1], b = project(0, y0, 0.98)[1];
+      if (((x - c[0]) / R) ** 2 + ((y - m) / Math.max(4, (b - a) / 2)) ** 2 < 0.92 && y > project(0, ZONE[i].lo + ZONE[i].off * s, bend)[1]) return 3 + i;
+    }
     const edge = (i, k) => project(0, ZONE[i][k] + ZONE[i].off * s, bend)[1];
     if (y < edge(0, 'hi') - 4 || y > edge(2, 'lo') + 4) return -1; // on a lid
     for (let i = 0; i < 2; i++) if (y < (edge(i, 'lo') + edge(i + 1, 'hi')) / 2) return i;
@@ -446,13 +487,13 @@ export async function createPuck(canvas, opts = {}) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016, real = last ? now - last : 16; last = now;
     // drop resolution, then motion, on machines that can't keep up
     if (!reduce && drew) {
-      slow = mix(slow, real, 0.08);
-      jank = real > 120 ? jank + 1 : 0;
-      if ((slow > 32 || jank > 2) && quality > 0.5) { quality = jank > 2 ? 0.5 : Math.max(0.5, quality * 0.8); slow = 18; jank = 0; size(); }
-      else if (jank > 3 && !calm) { calm = true; jank = 0; } // stop idling; only redraw when something changes
-      else if (jank > 12) { api.stop(); opts.onFail?.(); return; } // hopeless: leave the still image up
+      slow = mix(slow, real, 0.06);
+      jank = real > 150 ? jank + 1 : 0;
+      if (slow > 42 && quality > 0.8) { quality = Math.max(0.8, quality - 0.1); slow = 20; size(); }
+      else if (jank > 3 && !calm) { calm = true; jank = 0; quality = 0.7; size(); } // stop idling; redraw only when something changes
+      else if (jank > 14) { api.stop(); opts.onFail?.(); return; } // hopeless: leave the still image up
     }
-    const still = reduce || calm; drew = false;
+    const still = reduce || calm || resting; drew = false;
     const k = reduce ? 1 : 1 - Math.exp(-dt * 7);
     let moving = 0;
     for (const n in goal) { const v = cur[n] ?? goal[n], q = v + (goal[n] - v) * k; moving += Math.abs(q - v); cur[n] = q; }
@@ -462,7 +503,7 @@ export async function createPuck(canvas, opts = {}) {
     spin *= Math.exp(-dt * 2.2); rot += spin * dt; moving += Math.abs(spin);
     if (!still) { time += dt; rot += dt * 0.12 * (1 - hover * 0.75); }
     if (still && !dirty && moving < 0.0005) return;
-    dirty = false; drew = true; draw();
+    dirty = false; drew = true; draw(!still && moving < 0.004);
   }
 
   const api = {
@@ -475,7 +516,9 @@ export async function createPuck(canvas, opts = {}) {
     spin(v) { spin = v; dirty = true; }, turn(v) { rot += v; dirty = true; },
     focus(i) { if (i !== focus) { focus = i; dirty = true; } },
     /** Screen anchor at the right edge of a zone, for its label. */
-    anchor(i, side = 1) { const s = spreadNow(), z = ZONE[i]; return project(side * 1.0, (z.lo + z.hi) / 2 + z.off * s, 0.1); },
+    anchor(i, side = 1) { const s = spreadNow(); if (i > 2) return project(side, (i > 3 ? -1 : 1) * (0.2 + 0.46 * s), 0.1); const z = ZONE[i]; return project(side * 1.0, (z.lo + z.hi) / 2 + z.off * s, 0.1); },
+    /** Stop idling (used while the lens covers the puck). It still follows the scroll. */
+    rest(on) { resting = on; },
     onDraw(fn) { listeners.push(fn); },
     capture(o, t = 4.2, r = 0.5, hv = 0) { size(); Object.assign(cur, goal, o); time = t; rot = r; hover = hv; draw(); return canvas.toDataURL('image/webp', 0.92); },
     stop() { cancelAnimationFrame(raf); },

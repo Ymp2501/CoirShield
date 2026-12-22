@@ -12,3 +12,9 @@ Removed from the pages because the facts are not known yet. Add each to `src/con
 - **Team**: one line on what each person does; mentor or teacher adviser.
 - **1.3 mmol/g result**: number of replicates and ± SD.
 - **Citations**: check first author of the 2006 tubewell survey; add a link for the NIH Roorkee calcium figure.
+
+## Please confirm (on the site now)
+
+- **Mesh**: the page says one mesh sits between each pair of layers, and that it keeps the layers in order, spreads the water and holds back loose grains. This describes the design; it has not been tested.
+- **Iron chemistry**: the magnified view shows iron being oxidised by oxygen from the splash plate, then settling as iron hydroxide on the granules. This is standard chemistry for aerated iron removal. Check it matches the granules you use.
+- **Arsenic binding**: shown as arsenate bonded to two iron atoms, the usual picture for iron oxides.

@@ -13,56 +13,7 @@ export const logoInner = `
 export const logoMark = (size = 30) =>
   `<svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${logoInner}</svg>`;
 
-/* ----------------------------------------------------------- TWO GLASSES */
-/** Two identical glasses of clear water, with test strips that reveal what the eye can't. g = pages.home.glasses */
-export function glassesSvg(g) {
-  const rnd = (() => { let a = 7; return () => ((a = (a * 9301 + 49297) % 233280) / 233280); })();
-  const particles = (n, cls) =>
-    Array.from({ length: n }, (_, k) => {
-      const x = 34 + rnd() * 72, y = 96 + rnd() * 100, r = 1.6 + rnd() * 1.6;
-      return `<g class="gl-as ${cls}" style="--i:${k}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 3).toFixed(1)}" class="gl-as-halo"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" class="gl-as-core"/></g>`;
-    }).join('');
-  const bubbles = (seed) =>
-    Array.from({ length: 6 }, (_, k) => {
-      const x = 40 + ((seed * 37 + k * 23) % 60), r = 1.2 + (k % 3) * 0.7;
-      return `<circle cx="${x}" cy="196" r="${r}" class="gl-bubble" style="--d:${(k * 0.9 + seed * 0.4).toFixed(1)}s"/>`;
-    }).join('');
-  const glass = (x, i) => `
-  <g class="gl-glass-g gl-${i ? 'b' : 'a'}" transform="translate(${x} 0)">
-    <ellipse cx="70" cy="214" rx="56" ry="9" class="gl-shadow"/>
-    <path d="M24 84 32 200q1 10 11 10h54q10 0 11-10l8-116Z" class="gl-water"/>
-    <ellipse cx="70" cy="84" rx="46" ry="7" class="gl-meniscus"/>
-    ${bubbles(i + 1)}
-    ${particles(i ? 26 : 4, i ? 'gl-as-many' : 'gl-as-few')}
-    <path d="M18 40 30 200q1.5 14 15 14h50q13.5 0 15-14L122 40" class="gl-glass"/>
-    <ellipse cx="70" cy="40" rx="52" ry="8" class="gl-rim"/>
-    <path d="M34 60 42 190" class="gl-shine"/>
-    <path d="M108 70 103 150" class="gl-shine gl-shine-2"/>
-    <g class="gl-strip">
-      <rect x="62" y="-8" width="16" height="80" rx="3" class="gl-strip-body"/>
-      <rect x="62" y="52" width="16" height="20" rx="2" class="gl-pad gl-pad-${i ? 'b' : 'a'}"/>
-    </g>
-    <circle cx="70" cy="140" r="19" class="gl-badge"/>
-    <text x="70" y="147" text-anchor="middle" class="gl-letter">${esc(g.labels[i])}</text>
-    <text x="70" y="240" text-anchor="middle" class="gl-caption gl-before">${esc(g.captions[i])}</text>
-    <text x="70" y="240" text-anchor="middle" class="gl-caption gl-after gl-after-${i ? 'b' : 'a'}">${esc(g.results[i])}</text>
-  </g>`;
-  return `
-<svg class="glasses-svg" viewBox="0 -54 360 306" role="img" aria-labelledby="gl-title">
-  <title id="gl-title">${esc(g.alt)}</title>
-  <defs>
-    <linearGradient id="gl-water-grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#bfe9ff" stop-opacity="0.34"/>
-      <stop offset="0.6" stop-color="#7fd6ff" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#4fc3a1" stop-opacity="0.22"/>
-    </linearGradient>
-  </defs>
-  ${glass(30, 0)}
-  ${glass(190, 1)}
-</svg>`;
-}
-
-/* ------------------------------------------------------- FILTER HOUSING */
+/* --------------------------------------------------------------- HOUSING */
 /** Labelled cross-section of the two-chamber gravity filter. d = pages.how.device */
 export function housingSvg(d) {
   const call = (k, cx, cy, tx, ty) =>

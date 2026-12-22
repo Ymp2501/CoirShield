@@ -22,6 +22,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
+[hidden] { display: none !important; }
 html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
 html, body { overflow-x: clip; }
 body { font: 400 1.0625rem/1.6 var(--body); letter-spacing: -0.008em; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
@@ -89,9 +90,12 @@ main:focus { outline: none; }
 .puck canvas:active { cursor: grabbing; }
 .puck canvas.live { opacity: 1; }
 .puck.is-live img { opacity: 0; transition: opacity 0.4s 0.15s; }
-.puck-tag { position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap; padding: 11px 16px 12px; border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px -12px rgba(21, 35, 31, 0.55); line-height: 1.3; }
+.puck-tag { position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; width: max-content; max-width: 240px; padding: 12px 16px 13px; border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px -12px rgba(21, 35, 31, 0.55); line-height: 1.3; }
 .puck-tag b { display: block; font: 600 1.1rem/1.25 var(--head); letter-spacing: -0.02em; }
-.puck-tag span { font-size: 0.94rem; color: var(--muted); }
+.puck-tag span { display: block; font-size: 0.94rem; font-weight: 500; color: var(--teal); }
+.puck-tag small { display: block; margin-top: 4px; font-size: 0.92rem; line-height: 1.42; color: var(--muted); }
+.puck-tag span:empty { display: none; }
+.puck-tag.left::after { content: ''; position: absolute; left: 100%; top: 50%; width: 46px; border-top: 1.5px solid var(--paper); box-shadow: 0 1px 0 rgba(21, 35, 31, 0.25); }
 .puck-tag.on { opacity: 1; }
 
 /* the pinned scene. Without JS every beat is simply stacked. */
@@ -101,10 +105,12 @@ main:focus { outline: none; }
 .beat h1 span { display: block; }
 .beat .lead { margin-top: 22px; }
 .beat .fine { margin-top: 14px; }
-.js .stage { height: 620svh; }
+.js .stage { height: calc(var(--units, 14.45) * 78svh + 100svh); }
 .js .stage-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--paper); }
 .js .stage .puck { position: absolute; inset: 0; max-width: none; }
 .js .stage .puck img { position: absolute; width: min(56vw, 92svh); height: auto; right: 1vw; top: 50%; transform: translateY(-50%); }
+/* the puck slides under the header, so fade it out there */
+.js .stage .puck canvas { -webkit-mask-image: linear-gradient(transparent 34px, #000 112px); mask-image: linear-gradient(transparent 34px, #000 112px); }
 .js .beat { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; pointer-events: none; }
 .js .beat > * { max-width: min(41vw, 600px); }
 .js .beat .lead { max-width: min(35vw, 40ch); }
@@ -114,7 +120,24 @@ main:focus { outline: none; }
 .beat-zone h2, .beat-end h2 { font-size: clamp(2.3rem, 5.2vw, 4.8rem); }
 .js .beat-zone { color: #f0f1ea; }
 .js .beat-zone .lead { color: rgba(240, 241, 234, 0.86); }
-.js .beat-zone .fine { color: rgba(240, 241, 234, 0.66); }
+.js .beat-zone .fine { color: rgba(240, 241, 234, 0.72); }
+.js .beat-zone h2 { font-size: clamp(2.2rem, 4.3vw, 4rem); }
+.js .beat-zone .lead { max-width: min(37vw, 46ch); font-size: clamp(1.05rem, 1.3vw, 1.2rem); }
+.points { margin-top: 26px; display: grid; gap: 16px; }
+.js .beat-mesh .points, .js .beat-atoms > :not(.lens) { max-width: min(36vw, 500px); }
+.points h3 { font: 600 1.06rem/1.5 var(--body); letter-spacing: -0.01em; }
+.points p, .beat-atoms .atom-steps p { color: inherit; opacity: 0.86; }
+.beat-atoms h3 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 24px; }
+.beat-atoms .model-note { margin-top: 10px; }
+/* the lens opens out of the layer it is looking at */
+.js .beat-atoms .lens { position: absolute; left: 75%; top: 50%; width: min(80svh, 44vw); max-width: none; margin: calc(min(80svh, 44vw) / -2 + 18px) 0 0 calc(min(80svh, 44vw) / -2); opacity: calc(var(--g, 0) * 4); transform: scale(calc(0.12 + 0.88 * var(--g, 0))); }
+.jump { display: none; }
+.js .jump { position: absolute; z-index: 2; left: max(var(--gut), calc(50vw - 680px + var(--gut))); bottom: 22px; display: flex; gap: 4px 20px; color: #eef0e8; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.js .jump.on { opacity: 1; visibility: visible; }
+.jump button { min-height: 44px; padding: 0; border: 0; background: none; font-size: 0.95rem; opacity: 0.68; cursor: pointer; border-bottom: 1.5px solid transparent; }
+.jump button:hover, .jump button[aria-current='true'] { opacity: 1; }
+.jump button[aria-current='true'] { border-color: currentColor; }
+.jump :focus-visible { outline-color: #fff; }
 @media (max-width: 800px) {
   .js .stage .puck img { width: 118vw; max-width: none; right: auto; left: 50%; top: 70%; transform: translate(-50%, -50%); }
   .js .beat > *, .js .beat .lead { max-width: 100%; }
@@ -123,40 +146,94 @@ main:focus { outline: none; }
   .js .beat .lead { margin-top: 14px; font-size: 1.06rem; }
   .js .beat .actions { margin-top: 20px; }
   .puck-tag { display: none; }
+  .js .beat-zone { padding-bottom: 72px; }
+  .js .beat-zone .lead { max-width: 100%; font-size: 1rem; }
+  .js .beat-zone h2 { font-size: 2.1rem; }
+  .js .beat-mesh { background: linear-gradient(transparent 34%, rgba(12, 42, 36, 0.92) 50%, var(--deep) 62%); }
+  .points { margin-top: 14px; gap: 9px; } .points p, .points h3 { font-size: 0.95rem; line-height: 1.42; }
+  .js .beat-mesh .points, .js .beat-atoms > :not(.lens) { max-width: 100%; }
+  .js .beat-atoms { background: none; justify-content: flex-start; padding-top: calc(82px + min(84vw, 43svh) + 22px); }
+  .js .beat-atoms .lens { left: 50%; top: 78px; width: min(84vw, 43svh); margin: 0 0 0 calc(min(84vw, 43svh) / -2); }
+  .beat-atoms h3 { font-size: 1.4rem; margin-bottom: 12px; }
+  .js .beat-atoms .atom-steps li { padding-bottom: 0; }
+  .js .beat-atoms .atom-steps li:not(.on) { display: none; }
+  .beat-atoms .atom-steps p { font-size: 0.98rem; line-height: 1.45; }
+  .beat-atoms .equation { font-size: 0.92rem; margin-top: 12px; }
+  .beat-atoms .atom-key { margin-top: 8px; gap: 3px 12px; font-size: 0.86rem; }
+  .beat-atoms .model-note { margin-top: 6px; font-size: 0.82rem; }
+  .js .jump { bottom: 10px; gap: 4px 18px; }
 }
-@media (max-height: 560px) { .beat-hero h1, .beat-zone h2, .beat-end h2 { font-size: 2.2rem; } .js .beat { padding-top: 70px; } }
+/* small phones: a smaller lens, and the labels on the atoms do the work of the key */
+@media (max-width: 800px) and (max-height: 720px) {
+  .js .beat-atoms { padding-top: calc(74px + 33svh + 14px); }
+  .js .beat-atoms .lens { top: 72px; width: 33svh; margin-left: -16.5svh; }
+  .beat-atoms .atom-key { display: none; }
+  .beat-atoms .atom-steps p { font-size: 0.94rem; }
+}
+/* laptops with a short window: keep the text clear of the header and the jump links */
+@media (min-width: 801px) and (max-height: 720px) {
+  .js .beat-zone { padding-top: 66px; padding-bottom: 62px; }
+  .js .beat-zone h2 { font-size: clamp(1.9rem, 6.4vh, 2.8rem); }
+  .js .beat-zone .lead { margin-top: 14px; font-size: 1.02rem; line-height: 1.48; }
+  .points { margin-top: 14px; gap: 9px; }
+  .points h3, .points p { font-size: 0.95rem; line-height: 1.42; }
+  .js .beat-mesh .points, .js .beat-atoms > :not(.lens) { max-width: min(39vw, 520px); }
+  .beat-atoms h3 { font-size: 1.5rem; margin-bottom: 14px; }
+  .beat-atoms .atom-steps li { padding-bottom: 9px; }
+  .beat-atoms .atom-steps h4, .beat-atoms .atom-steps p { font-size: 0.95rem; line-height: 1.42; }
+  .beat-atoms .atom-steps p { margin: 0; }
+  .beat-atoms .equation { font-size: 0.94rem; margin-top: 2px; }
+  .beat-atoms .atom-key { margin-top: 7px; gap: 2px 13px; font-size: 0.86rem; }
+  .beat-atoms .model-note { margin-top: 5px; font-size: 0.86rem; }
+  .js .jump { bottom: 8px; }
+}
+@media (max-height: 560px) { .beat-hero h1, .js .beat-zone h2, .beat-end h2 { font-size: 2.2rem; } .js .beat { padding-top: 70px; } }
+
+/* the magnified view: a round lens with ball-and-stick models in it */
+.lens { display: none; margin: 0; border-radius: 50%; overflow: hidden; aspect-ratio: 1; background: radial-gradient(circle at 42% 34%, #1c4a40, #0a211c 78%); box-shadow: 0 0 0 1.5px rgba(240, 241, 234, 0.55), 0 30px 80px -30px rgba(0, 0, 0, 0.7); }
+.js .lens { display: block; }
+.lens canvas { width: 100%; height: 100%; }
+.atom-steps li { position: relative; padding: 0 0 18px 40px; transition: opacity 0.35s; }
+.atom-steps li:nth-child(2) { --n: '2'; } .atom-steps li:nth-child(3) { --n: '3'; }
+.atom-steps li::before { content: var(--n, '1'); position: absolute; left: 0; top: 0; font: 500 0.94rem/1.5 var(--body); width: 26px; height: 26px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; }
+.atom-steps h4 { font: 600 1.06rem/1.5 var(--body); letter-spacing: -0.01em; }
+.atom-steps p { margin: 2px 0 0; }
+.js .atom-steps li:not(.on) { opacity: 0.6; }
+.js .atom-steps:not(:has(.on)) li { opacity: 1; }
+.equation { font: 500 1rem/1.5 var(--body); font-feature-settings: 'tnum'; margin: 4px 0 0; }
+.atom-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 0.92rem; }
+.atom-key li { display: flex; align-items: center; gap: 7px; }
+.atom-key i { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff -10%, var(--c) 46%, #0008 130%); }
+.closer { margin-top: 22px; display: grid; gap: 24px; }
+.closer .lens { width: min(100%, 440px); }
+.closer .atom-steps p, .closer .atom-steps h4 { color: var(--ink); }
 
 /* -------------------------------------------------------------- glasses */
-.glasses { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(32px, 7vw, 120px); align-items: center; }
-.glasses .lead { margin: 22px 0 30px; }
-.gl-result { margin-top: 24px; min-height: 5em; font: 600 1.3rem/1.35 var(--head); letter-spacing: -0.02em; max-width: 26em; }
-.glasses figcaption { font-size: 0.9rem; color: var(--muted); text-align: center; margin-top: 14px; }
-.js:not(.x) .gl-test { display: inline-flex; }
-.gl-test { display: none; }
-.glasses-svg { width: 100%; height: auto; overflow: visible; }
-.gl-shadow { fill: rgba(60, 42, 24, 0.14); }
-.gl-water { fill: url(#gl-water-grad); }
-.gl-meniscus { fill: rgba(255, 255, 255, 0.4); stroke: rgba(70, 110, 118, 0.45); stroke-width: 0.8; }
-.gl-glass, .gl-rim { fill: rgba(255, 255, 255, 0.14); stroke: rgba(21, 35, 31, 0.62); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
-.gl-rim { fill: none; }
-.gl-shine { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 4; stroke-linecap: round; }
-.gl-shine-2 { stroke-width: 2; opacity: 0.6; }
-.gl-badge { fill: var(--paper); stroke: rgba(21, 35, 31, 0.5); }
-.gl-letter { font: 600 19px var(--head); fill: var(--ink); }
-.gl-caption { font: 500 11.5px var(--body); fill: var(--muted); transition: opacity 0.4s; }
-.gl-after { opacity: 0; font-weight: 600; }
-.gl-after-a { fill: var(--teal); } .gl-after-b { fill: #8c2f14; }
-.gl-bubble { fill: rgba(255, 255, 255, 0.8); stroke: rgba(70, 110, 118, 0.4); stroke-width: 0.4; opacity: 0; animation: gl-rise 5s linear infinite var(--d); }
-@keyframes gl-rise { 0% { opacity: 0; } 15% { opacity: 0.9; } 85% { opacity: 0.7; } 100% { transform: translateY(-106px); opacity: 0; } }
-.gl-as { opacity: 0; transition: opacity 0.6s; }
-.gl-as-core { fill: #9c3a16; } .gl-as-halo { fill: rgba(156, 58, 22, 0.13); }
-.gl-strip { transform: translateY(-40px); transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1); }
-.gl-strip-body { fill: #fffdf8; stroke: rgba(21, 35, 31, 0.3); stroke-width: 0.7; }
-.gl-pad { fill: #f3ead0; transition: fill 0.9s 0.9s; }
-.tested .gl-strip { transform: none; }
-.tested .gl-pad-a { fill: #ead9a6; } .tested .gl-pad-b { fill: #a8481c; }
-.tested .gl-as { opacity: 1; transition-delay: calc(1.2s + var(--i) * 40ms); }
-.tested .gl-before { opacity: 0; } .tested .gl-after { opacity: 1; transition-delay: 1.4s; }
+.glasses { display: grid; grid-template-columns: 0.72fr 1.28fr; gap: clamp(28px, 5vw, 80px); align-items: center; }
+.glasses .lead { margin: 22px 0 26px; }
+.gl-result { min-height: 9.5em; max-width: 26em; display: none; }
+.js .gl-result { display: block; } .js .gl-static { display: none; }
+.gl-verdict { font: 600 1.35rem/1.32 var(--head); letter-spacing: -0.02em; }
+.gl-after { margin-top: 14px; color: var(--muted); opacity: 0; transition: opacity 0.5s 0.3s; }
+.tested .gl-after { opacity: 1; }
+.gl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(4px, 1vw, 16px); }
+.gl-one { position: relative; text-align: center; }
+.gl-pick { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.glasses[data-pick] .gl-pick { cursor: default; }
+.gl-pic { position: relative; display: block; aspect-ratio: 600 / 834; transition: transform 0.5s var(--out); }
+.gl-pic img, .gl-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-pic canvas { opacity: 0; } .gl-pic canvas.live { opacity: 1; }
+.glasses:not([data-pick]) .gl-pick:hover .gl-pic { transform: translateY(-6px); }
+.gl-pick b { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 999px; font: 500 1rem/1 var(--body); transition: background 0.2s, color 0.2s; }
+.glasses:not([data-pick]) .gl-pick:hover b, .gl-pick[aria-pressed='true'] b { background: var(--teal); border-color: var(--teal); color: #fff; }
+html:not(.js) .gl-pick b { border-color: transparent; }
+.gl-lens { position: absolute; right: 1%; top: 37%; width: 47%; background: radial-gradient(circle at 42% 34%, #f7faf8, #cfdedb 90%); box-shadow: 0 0 0 1.5px var(--ink), 0 18px 40px -18px rgba(21, 35, 31, 0.6); opacity: 0; transform: scale(0.3); transform-origin: 20% 70%; transition: opacity 0.35s, transform 0.7s var(--out); pointer-events: none; }
+.tested .gl-lens { opacity: 1; transform: none; }
+.gl-cap { min-height: 3.2em; margin-top: 12px; font-size: 0.98rem; line-height: 1.45; color: var(--muted); opacity: 0; transition: opacity 0.5s 0.2s; }
+.gl-cap b { display: block; font-weight: 600; color: var(--teal); }
+.gl-one:last-child .gl-cap b { color: #8c2f14; }
+.tested .gl-cap { opacity: 1; }
+.glasses figcaption { font-size: 0.9rem; color: var(--muted); text-align: center; max-width: 52ch; margin: 10px auto 0; }
 
 /* ---------------------------------------------------------- the big stat */
 .scale { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(32px, 7vw, 120px); align-items: center; }
@@ -226,10 +303,10 @@ main:focus { outline: none; }
 .lab .puck { position: sticky; top: 76px; height: min(820px, calc(100svh - 96px)); align-self: start; }
 .lab .puck img { width: 100%; height: 100%; object-fit: contain; }
 .lab .lead { margin: 20px 0 36px; max-width: 46ch; }
-.lab-zones li { padding: 28px 0; border-top: 1px solid var(--line); transition: opacity 0.35s; }
+.lab-zones > li { padding: 28px 0; border-top: 1px solid var(--line); transition: opacity 0.35s; }
 .lab-zones h3 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: -0.03em; }
 .lab-zones p { margin-top: 10px; max-width: 54ch; }
-.lab-zones.has-focus li:not(.on) { opacity: 0.42; }
+.lab-zones.has-focus > li:not(.on) { opacity: 0.42; }
 details { margin-top: 14px; }
 summary { cursor: pointer; font-weight: 500; color: var(--teal); padding: 10px 0; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; list-style: none; width: fit-content; }
 summary::-webkit-details-marker { display: none; }
@@ -337,7 +414,7 @@ td:last-child { padding-right: 0; }
   .lab .puck { height: 112vw; max-height: 640px; }
   .page-hero-side { width: 100%; }
   .figures { grid-template-columns: 1fr 1fr; gap: 12px 0; }
-  .glasses figure { order: -1; }
+  .glasses { gap: 0; } .glasses-copy { display: contents; } .glasses > figure { order: 1; } .gl-result { order: 2; min-height: 0; margin-top: 26px; } .gl-reset { order: 3; margin-top: 22px; justify-self: start; }
 }
 @media (max-width: 620px) {
   .rows > div { grid-template-columns: 1fr; }

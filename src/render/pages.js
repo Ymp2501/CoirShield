@@ -1,7 +1,8 @@
 // One render function per page. Layout only: all words and numbers come from content.js.
 import { site, pages, zones, lifecycle, charts } from '../content.js';
 import { esc, fmt, strip, pageHref } from './util.js';
-import { housingSvg, glassesSvg, carboxylateChart, unitChart } from './svg.js';
+import { COLOURS } from '../atoms.js';
+import { housingSvg, carboxylateChart, unitChart } from './svg.js';
 import { contactLink, HAS_EMAIL } from './layout.js';
 
 const SHOW_V = site.showValidatedResult === true;
@@ -42,14 +43,23 @@ const table = (t, caption) => `
 
 const zoneText = (z) => z.target + (SHOW_V && z.validatedTarget ? ` ${z.validatedTarget}` : '');
 const chemistry = (z) => `
-<details><summary>${esc(z.chemistryTitle)}<span class="sr-only"> of ${esc(z.label)}</span></summary>${paras([...z.chemistry, ...(SHOW_V && z.validatedChemistry ? [z.validatedChemistry] : [])])}</details>`;
+<details><summary>${esc(z.chemistryTitle)}<span class="sr-only"> of ${esc(z.label)}</span></summary>${paras([...z.chemistry, ...(SHOW_V && z.validatedChemistry ? [z.validatedChemistry] : [])])}
+<div class="closer">${lens(z.atoms)}<div>${reaction(z.atoms)}</div></div></details>`;
+
+/** The magnified view of a reaction (drawn by atoms.js) and the words that go with it. */
+const lens = (a) => `<figure class="lens"><canvas data-atoms="${a.scene}" role="img" aria-label="${esc(a.alt)}"></canvas></figure>`;
+const reaction = (a) => `
+<ol class="atom-steps">${a.steps.map((x) => `<li><h4>${fmt(x.title)}</h4><p>${fmt(x.text)}</p></li>`).join('')}</ol>
+<p class="equation">${esc(a.equation)}</p>
+<ul class="atom-key">${a.key.map(([c, l]) => `<li><i style="--c:${COLOURS[c]}"></i>${fmt(l)}</li>`).join('')}</ul>
+<p class="fine model-note">${fmt(pages.home.stage.modelNote)}</p>`;
 
 /** The live 3D puck. Images stand in until WebGL starts, and stay if it can't. */
 const puck = (alt, still, extra = '') => `
-<div class="puck" data-puck>
+<div class="puck" data-tags="${esc(JSON.stringify([...zones.map((z) => [z.material, z.stops, z.tag]), [pages.home.stage.mesh.name, '', pages.home.stage.mesh.tag], [pages.home.stage.mesh.name, '', pages.home.stage.mesh.tag]]))}">
   <img src="./${still}" alt="${esc(alt)}" width="1100" height="1100" fetchpriority="high">
   <canvas aria-hidden="true"></canvas>
-  <p class="puck-tag" aria-hidden="true"><b></b><span></span></p>
+  <p class="puck-tag" aria-hidden="true"><b></b><span></span><small></small></p>
   ${extra}
 </div>`;
 
@@ -70,29 +80,53 @@ function home() {
       <p class="lead">${fmt(s.sub)}</p>
       <p class="actions">${btn(s.primary)}<button type="button" class="btn btn-line peek" data-open="${esc(s.open)}" data-close="${esc(s.close)}" aria-pressed="false">${esc(s.open)}</button></p>
     </div>
-    ${zones.map((z) => `
+    ${zones.map((z, i) => `
     <div class="beat beat-zone">
       <h2>${fmt(z.head)}</h2>
-      <p class="lead">${fmt(z.plain)}</p>
-      <p class="fine">${fmt(z.material)}</p>
-    </div>`).join('')}
+      <p class="lead">${fmt(z.detail)}</p>
+      <p class="fine">${fmt(z.note)}</p>
+    </div>
+    <div class="beat beat-zone beat-atoms">
+      ${lens(z.atoms)}
+      <h3>${fmt(z.atoms.title)}</h3>
+      ${reaction(z.atoms)}
+    </div>${i ? '' : `
+    <div class="beat beat-zone beat-mesh">
+      <h2>${fmt(s.mesh.title)}</h2>
+      <p class="lead">${fmt(s.mesh.text)}</p>
+      <ul class="points">${s.mesh.points.map((x) => `<li><h3>${fmt(x.title)}</h3><p>${fmt(x.text)}</p></li>`).join('')}</ul>
+    </div>`}`).join('')}
     <div class="beat beat-end">
       <h2>${fmt(s.end.title)}</h2>
       <p class="lead">${fmt(s.end.text)}</p>
       <p class="actions">${btn(s.secondary, 'btn-line')}</p>
     </div>
+    <div class="jump" role="group" aria-label="${esc(s.stepsLabel)}">${s.steps.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
   </div>
 </section>
 
 ${section('glasses', `
-<div class="glasses" data-glasses>
+<div class="glasses" data-glasses data-picked="${esc(JSON.stringify(g.picked))}">
   <div class="glasses-copy"${rv()}>
     <h2 id="glasses-h">${fmt(g.title)}</h2>
     <p class="lead">${fmt(g.text)}</p>
-    <button type="button" class="btn btn-solid gl-test" data-test="${esc(g.testButton)}" data-reset="${esc(g.resetButton)}">${esc(g.testButton)}</button>
-    <p class="gl-result" aria-live="polite" data-text="${esc(g.revealText)}"></p>
+    <div class="gl-result" aria-live="polite"><p class="gl-verdict"></p><p class="gl-after">${fmt(g.after)}</p></div>
+    <p class="gl-static">${fmt(g.staticText)}</p>
+    <button type="button" class="btn btn-line gl-reset" hidden>${esc(g.resetButton)}</button>
   </div>
-  <figure${rv(1)}>${glassesSvg(g)}<figcaption>${fmt(g.note)}</figcaption></figure>
+  <figure${rv(1)}>
+    <div class="gl-pair">${g.labels.map((l, i) => `
+      <div class="gl-one">
+        <button type="button" class="gl-pick" aria-pressed="false">
+          <span class="gl-pic"><img src="./glass/0.webp" alt="${esc(g.alt)}" width="600" height="834" loading="lazy" decoding="async"><canvas width="600" height="834" aria-hidden="true"></canvas></span>
+          <b>${esc(g.pick)} ${esc(l)}</b>
+        </button>
+        <figure class="lens gl-lens"><canvas data-atoms="${i ? 'tainted' : 'clean'}" role="img" aria-label="${esc(g.lensAlt[i])}"></canvas></figure>
+        <p class="gl-cap"><b>${fmt(g.results[i])}</b>${fmt(g.lens[i])}</p>
+      </div>`).join('')}
+    </div>
+    <figcaption>${fmt(g.note)}</figcaption>
+  </figure>
 </div>`)}
 
 ${section('scale', `

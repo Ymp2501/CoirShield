@@ -49,6 +49,10 @@ Paper and deep teal. The 3D puck, with its sand, char and coir, supplies the res
 
 `src/puck.js` draws it live in WebGL with no library. The three materials are built to true scale: a real coir fibre is hair-thin and a sand grain under a millimetre, so keep them small. Bigger pieces look like toys.
 
+`src/atoms.js` draws the magnified view. Oxygen is red, hydrogen white and carbon dark, as in a model kit; each metal has its own colour, listed in `COLOURS`. Always caption it as a model, not to scale.
+
+The glasses are rendered images of real glass and water, not drawings. Keep it that way.
+
 ## Logo rules
 
 No certification-seal, government-emblem or ISI/BIS-style shapes. The mark is a plain shield outline with three bands and a drop; it carries no tick, star, ring of text or laurel.
