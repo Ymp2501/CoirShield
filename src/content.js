@@ -738,12 +738,16 @@ export const pages = {
 
     members: {
       title: 'Who we are',
+      founderLabel: 'Co-founder',
+      caption: 'Behind each name is something from the puck: coconut-shell biochar, the shell, coconut coir and iron-removal granules.',
       list: [
-        // Optional per member: resp: '…' (responsibilities) and bio: '…'
-        { name: 'Vardaan Potdar', role: 'Founder & CEO' },
-        { name: 'Aradhya Tibrewalla', role: 'CTO' },
-        { name: 'Swarit Garg', role: 'CFO' },
-        { name: 'Ayush Agarwal', role: 'COO' },
+        // image: a file in public/team/. The four now are materials from the puck; to use a portrait,
+        // add the photo there (3:4, about 720 x 960) and change the name here, with alt: 'Portrait of …'.
+        // Optional: resp: '…' (one line on what they do).
+        { name: 'Vardaan Potdar', role: 'CTO', founder: true, image: 'char.webp' },
+        { name: 'Swarit Garg', role: 'CFO', founder: true, image: 'shell.webp' },
+        { name: 'Aradhya Tibrewalla', role: 'CSO', image: 'coir.webp' },
+        { name: 'Ayush Agarwal', role: 'COO', image: 'sand.webp' },
       ],
       coachLabel: 'Mentor / teacher adviser',
       // Set to null to hide the card.

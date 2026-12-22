@@ -264,7 +264,6 @@ html:not(.js) .gl-pick b { border-color: transparent; }
 .aside .lead { margin-top: 20px; }
 .prose p + p, .result-text p + p { margin-top: 1em; }
 .prose { font-size: 1.14rem; max-width: 60ch; }
-.prose.big { font: 600 clamp(1.3rem, 2.3vw, 1.95rem)/1.35 var(--head); letter-spacing: -0.02em; }
 .duo { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px clamp(28px, 6vw, 100px); align-items: end; margin-bottom: clamp(32px, 5vw, 64px); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(28px, 6vw, 100px); margin-top: 40px; }
 .cols p { max-width: 58ch; }
@@ -430,13 +429,26 @@ tbody th { font-weight: 600; min-width: 11em; }
 td:last-child { padding-right: 0; }
 
 /* team */
-.names li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
-.names li:last-child { border-bottom: 1px solid var(--line); }
-.names span { font: 600 clamp(2.1rem, 6.6vw, 6rem)/1.02 var(--head); letter-spacing: -0.045em; }
-.names small { font-size: 1.05rem; color: var(--muted); } .names p { grid-column: 1 / -1; color: var(--muted); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 120px); }
-.pair h2 { font: 500 1.05rem var(--body); letter-spacing: 0; color: rgba(238, 240, 232, 0.74); }
-.pair p { font: 600 clamp(1.5rem, 2.7vw, 2.4rem)/1.2 var(--head); letter-spacing: -0.03em; margin-top: 18px; }
+/* Team. Syne is for the headings only; names and statements are set in Inter. */
+.tm-hero { padding: clamp(28px, 4.5vw, 64px) 0 clamp(64px, 8vw, 120px); }
+.tm-top { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px clamp(32px, 6vw, 100px); align-items: end; }
+.tm-top h1 { font-size: clamp(2.3rem, 5vw, 4.6rem); line-height: 1; }
+.tm-top .lead { margin: 0 0 0.3em; }
+.crew { margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: 5fr 5fr 4fr 4fr; gap: clamp(12px, 1.7vw, 24px); align-items: end; }
+.crew img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; }
+.crew h3 { margin-top: 18px; font: 600 clamp(1.15rem, 1.9vw, 1.75rem)/1.15 var(--body); letter-spacing: -0.035em; }
+.crew-role { margin-top: 5px; color: var(--muted); font-size: 1.02rem; } .crew .founder .crew-role { color: var(--teal); font-weight: 500; }
+.crew-note { margin-top: 34px; max-width: 64ch; }
+.tm-story { display: grid; grid-template-columns: 1fr 1.9fr; gap: 28px clamp(32px, 6vw, 100px); }
+.tm-story p:first-child { font: 500 clamp(1.45rem, 2.5vw, 2.2rem)/1.32 var(--body); letter-spacing: -0.032em; }
+.tm-story p + p { margin-top: 26px; font-size: 1.12rem; color: var(--muted); max-width: 48ch; }
+.tm-vision h2, .tm-mission h3 { font: 500 1.05rem/1.4 var(--body); letter-spacing: 0; color: rgba(238, 240, 232, 0.74); }
+.tm-say { margin-top: 20px; font: 600 clamp(2.1rem, 5.3vw, 4.9rem)/1.06 var(--body); letter-spacing: -0.052em; max-width: 19em; text-wrap: balance; }
+.tm-mission { margin-top: clamp(48px, 7vw, 100px); padding-top: 24px; border-top: 1px solid rgba(238, 240, 232, 0.3); display: grid; grid-template-columns: 1fr 1.9fr; gap: 10px clamp(32px, 6vw, 100px); }
+.tm-mission p { font-size: clamp(1.12rem, 1.55vw, 1.35rem); line-height: 1.5; letter-spacing: -0.014em; max-width: 46ch; }
+.tm-values { margin-top: clamp(32px, 4vw, 56px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px clamp(20px, 2.6vw, 40px); }
+.tm-values li { padding-top: 20px; border-top: 2px solid var(--ink); }
+.tm-values h3 { font: 600 clamp(1.25rem, 1.7vw, 1.5rem)/1.2 var(--body); letter-spacing: -0.03em; text-wrap: balance; } .tm-values p { margin-top: 12px; color: var(--muted); }
 
 /* form */
 .reg-form { display: grid; gap: 24px; }
@@ -456,7 +468,8 @@ td:last-child { padding-right: 0; }
 .footer-note p + p { margin-top: 16px; }
 
 @media (max-width: 860px) {
-  .glasses, .scale, .aside, .duo, .cols, .lab, .device, .result, .pair, .footer-inner { grid-template-columns: minmax(0, 1fr); }
+  .glasses, .scale, .aside, .duo, .cols, .lab, .device, .result, .tm-top, .tm-story, .tm-mission, .footer-inner { grid-template-columns: minmax(0, 1fr); }
+  .crew { grid-template-columns: 1fr 1fr; gap: 30px 14px; } .tm-values { grid-template-columns: 1fr 1fr; }
   .ev-hero .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 30px; }
   .ev-hero::after { background: linear-gradient(rgba(12, 42, 36, 0.9) 45%, rgba(12, 42, 36, 0.1)); }
   .ev-num { font-size: clamp(8rem, 46vw, 15rem); }
@@ -477,7 +490,6 @@ td:last-child { padding-right: 0; }
   .trio { grid-template-columns: 1fr; gap: 32px; }
   .parts, .field-grid { grid-template-columns: 1fr; }
   .index a { flex-direction: column; gap: 4px; } .index small { text-align: left; }
-  .names li { grid-template-columns: 1fr; }
   .prices h3 { min-height: 0; }
   table, tbody, tr, tbody th, td { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

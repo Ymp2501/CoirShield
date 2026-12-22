@@ -290,16 +290,28 @@ ${aside('risks', p.risks, rows(p.risks.items))}`;
 
 /* ------------------------------------------------------------------ TEAM */
 function team() {
-  const p = pages.team, m = p.members, who = [...m.list, ...(m.coach ? [m.coach] : [])];
+  const p = pages.team, m = p.members, v = p.mvv, who = [...m.list, ...(m.coach ? [m.coach] : [])];
   return `
-${pageHero(p.hero)}
-${section('members', `
-<h2 id="members-h" class="sr-only">${fmt(m.title)}</h2>
-<ul class="names">${who.map((x, i) => `<li${rv(i)}><span>${fmt(x.name)}</span><small>${fmt(x.role)}</small>${x.resp ? `<p>${fmt(x.resp)}</p>` : ''}</li>`).join('')}</ul>`, 'tint')}
-${aside('story', p.story, `<div class="prose big">${paras(p.story.paras)}</div>`)}
-${section('mission', `
-<div class="pair"><div${rv()}><h2 id="mission-h">${fmt(p.mvv.mission.title)}</h2><p>${fmt(p.mvv.mission.text)}</p></div><div${rv(1)}><h2>${fmt(p.mvv.vision.title)}</h2><p>${fmt(p.mvv.vision.text)}</p></div></div>`, 'deep')}
-${aside('values', { title: p.mvv.valuesTitle }, rows(p.mvv.values))}
+<section class="tm-hero" aria-labelledby="page-h">
+  <div class="wrap">
+    <header class="tm-top"><h1 id="page-h">${fmt(p.hero.title)}</h1><p class="lead">${fmt(p.hero.lead)}</p></header>
+    <h2 class="sr-only">${fmt(m.title)}</h2>
+    <ul class="crew">${who.map((x, i) => `
+      <li${x.founder ? ' class="founder"' : ''}${rv(i)}>
+        ${x.image ? `<img src="./team/${esc(x.image)}" alt="${esc(x.alt || '')}" width="720" height="960"${i ? '' : ' fetchpriority="high"'}>` : ''}
+        <h3>${fmt(x.name)}</h3><p class="crew-role">${x.founder ? `${fmt(m.founderLabel)}, ` : ''}${fmt(x.role)}</p>${x.resp ? `<p>${fmt(x.resp)}</p>` : ''}
+      </li>`).join('')}</ul>
+    <p class="fine crew-note">${fmt(m.caption)}</p>
+  </div>
+</section>
+${section('story', `
+<div class="tm-story"><h2 id="story-h"${rv()}>${fmt(p.story.title)}</h2><div${rv(1)}>${paras(p.story.paras)}</div></div>`, 'tint')}
+${section('vision', `
+<div class="tm-vision"><h2 id="vision-h"${rv()}>${fmt(v.vision.title)}</h2><p class="tm-say"${rv()}>${fmt(v.vision.text)}</p>
+<div class="tm-mission"${rv()}><h3>${fmt(v.mission.title)}</h3><p>${fmt(v.mission.text)}</p></div></div>`, 'deep')}
+${section('values', `
+<h2 id="values-h"${rv()}>${fmt(v.valuesTitle)}</h2>
+<ul class="tm-values">${v.values.map((x, i) => `<li${rv(i)}><h3>${fmt(x.title)}</h3><p>${fmt(x.text)}</p></li>`).join('')}</ul>`)}
 ${HAS_EMAIL ? aside('contact', { title: p.contact.title, lead: p.contact.text }, `<p>${contactLink(p.contact.button)}</p>`, 'tint') : ''}`;
 }
 
