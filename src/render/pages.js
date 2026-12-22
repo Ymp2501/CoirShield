@@ -299,7 +299,7 @@ function team() {
     <ul class="crew">${who.map((x, i) => `
       <li${x.founder ? ' class="founder"' : ''}${rv(i)}>
         ${x.image ? `<img src="./team/${esc(x.image)}" alt="${esc(x.alt || '')}" width="720" height="960"${i ? '' : ' fetchpriority="high"'}>` : ''}
-        <h3>${fmt(x.name)}</h3><p class="crew-role">${x.founder ? `${fmt(m.founderLabel)}, ` : ''}${fmt(x.role)}</p>${x.resp ? `<p>${fmt(x.resp)}</p>` : ''}
+        <h3>${fmt(x.name)}</h3><p class="crew-role">${x.founder ? `<b>${fmt(m.founderLabel)}</b> ` : ''}<span>${fmt(x.role)}</span></p>${x.resp ? `<p>${fmt(x.resp)}</p>` : ''}
       </li>`).join('')}</ul>
   </div>
 </section>

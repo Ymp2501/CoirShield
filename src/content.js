@@ -743,10 +743,10 @@ export const pages = {
         // image: a file in public/team/. Two are still materials from the puck; to use a portrait,
         // add the photo there (3:4, about 720 x 960) and change the name here, with alt: 'Portrait of …'.
         // Optional: resp: '…' (one line on what they do).
-        { name: 'Vardaan Potdar', role: 'CTO', founder: true, image: 'vardaan-potdar.webp', alt: 'Portrait of Vardaan Potdar' },
-        { name: 'Swarit Garg', role: 'CFO', founder: true, image: 'shell.webp' },
-        { name: 'Aradhya Tibrewalla', role: 'CSO', image: 'aradhya-tibrewalla.webp', alt: 'Portrait of Aradhya Tibrewalla' },
-        { name: 'Ayush Agarwal', role: 'COO', image: 'sand.webp' },
+        { name: 'Vardaan Potdar', role: 'Chief Science Officer', founder: true, image: 'vardaan-potdar.webp', alt: 'Portrait of Vardaan Potdar' },
+        { name: 'Swarit Garg', role: 'Chief Financial Officer', founder: true, image: 'shell.webp' },
+        { name: 'Aradhya Tibrewalla', role: 'Chief Technology Officer', image: 'aradhya-tibrewalla.webp', alt: 'Portrait of Aradhya Tibrewalla' },
+        { name: 'Ayush Agarwal', role: 'Chief Operating Officer', image: 'sand.webp' },
       ],
       coachLabel: 'Mentor / teacher adviser',
       // Set to null to hide the card.
