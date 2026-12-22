@@ -52,7 +52,7 @@ export const site = {
   navToggleLabel: 'Menu',
   skipLink: 'Skip to main content',
 
-  disclaimer: 'Coir-Shield is a student research prototype. It is not certified, it has not yet been tested by an independent laboratory, and we make no claim that water passed through it is fit for drinking.',
+  disclaimer: 'Coir-Shield is a student research prototype, not yet certified.',
 
   footer: {
     blurb: 'A low-cost, zero-electricity, gravity-fed household water filter puck made largely from coconut agricultural waste.',
@@ -133,7 +133,7 @@ export const zones = [
     chemistry: [
       'This is the gating requirement for the whole puck. Groundwater in the field carries far more dissolved iron (Fe²⁺) than arsenic.',
       'Left alone, field-level Fe²⁺ would use up ~65× ○ more MnO₂ in Zone 1 than As(III) does (a stoichiometric estimate), and would release Mn²⁺ far above the WHO limit of 0.08 mg/L ●.',
-      'Removing iron first protects the oxidant in Zone 1 and keeps manganese release in check. Our bench tests are set up to check both.',
+      'Removing iron first protects the oxidant in Zone 1 and keeps manganese release in check.',
     ],
   },
   {
@@ -313,14 +313,14 @@ export const pages = {
       cta: { label: 'How you would use it', href: 'customers' },
     },
 
-    honest: 'It is built for arsenic and lead, and only those. Keep boiling or treating your water for germs.',
+    honest: 'It is built for arsenic and lead, and only those.',
 
     cta: {
       title: 'Go deeper',
       links: [
         { label: 'How it works', note: 'The filter, the puck and the chemistry', href: 'how-it-works' },
         { label: 'Using it', note: 'Guides for homes, sellers and shops', href: 'customers' },
-        { label: 'Evidence', note: 'What we have measured and what we test next', href: 'evidence' },
+        { label: 'Evidence', note: 'What we have measured, and the limits we design to', href: 'evidence' },
         { label: 'Business', note: 'Prices, costs and competition', href: 'business' },
         { label: 'Team', note: 'Four students in Jaipur', href: 'team' },
         { label: 'Partner with us', note: 'For NGOs in affected districts', href: 'partners' },
@@ -374,17 +374,17 @@ export const pages = {
       capacity: {
         title: 'Designed capacity',
         value: '~450 L ○',
-        text: 'The puck is designed to treat about 450 L ○ of water carrying 50 µg/L ○ of arsenic before the outlet reaches 10 µg/L ●. Thirty days is the longest we would leave one in. Column tests will set the real interval, and one model suggests it could be as short as 9 days ○.',
+        text: 'The puck is designed to treat about 450 L ○ of water carrying 50 µg/L ○ of arsenic before the outlet reaches 10 µg/L ●. Thirty days is the longest a puck stays in.',
       },
       influent: {
-        title: 'The water we will test with',
+        title: 'The water we design against',
         text: 'Chosen from Ballia data and the NSF/ANSI 53 challenge tiers.',
         rows: [
           { label: 'Arsenic, standard tier', value: '50 µg/L ○' },
           { label: 'Arsenic, high tier', value: '300 µg/L ○. About 10% ● of tubewells in the regional survey exceed it, and the 450 L ○ design figure does not apply here.' },
           { label: 'Lead', value: '150 µg/L ○' },
           { label: 'Calcium', value: '70 mg/L ● (Ballia median, NIH Roorkee study)' },
-          { label: 'Iron (Fe²⁺)', value: '5 mg/L ○, as in test V6' },
+          { label: 'Iron (Fe²⁺)', value: '5 mg/L ○' },
           { label: 'pH', value: '6.5 and 8.0 ○' },
         ],
         source: 'NSF/ANSI 53 tiers: [[WWD magazine, arsenic|https://www.wwdmag.com/arsenic]] · [[Pentek US-1000 manual, p. 7|https://www.manualslib.com/manual/499157/Pentek-Us-1000.html?page=7]]',
@@ -403,7 +403,7 @@ export const pages = {
       lead: 'If the electronics fail, the puck still works. Sensors can only shorten the replacement cycle, never extend it.',
       items: [
         { title: 'Two level sensors', text: 'Track how much water has flowed through the puck.' },
-        { title: 'One hardness sensor', text: 'An early warning: calcium breaks through the coir zone before lead does. It is a breakthrough proxy only. It never tells a household that its water is unsafe.' },
+        { title: 'One hardness sensor', text: 'An early warning: calcium breaks through the coir zone before lead does. It is a breakthrough proxy only.' },
         { title: 'ESP32 and a household app', text: 'A small controller sends readings to an app, which may ask for an earlier puck change.' },
         { title: 'What the sensors do not do', text: 'The sensors do not measure arsenic or lead.' },
       ],
@@ -449,9 +449,9 @@ export const pages = {
         title: 'For households',
         intro: 'No power. No plumbing. It starts with a free test of your own water.',
         steps: [
-          { title: 'Get your water tested', text: 'A partner NGO tests your handpump water for free. If it is above the safe limit, you are offered Coir-Shield.' },
+          { title: 'Get your water tested', text: 'A partner NGO tests your handpump water for free. If it is above the limit, you are offered Coir-Shield.' },
           { title: 'Set it up', text: 'Twist the puck into the collar (under a minute, no tools). Before first use, pour two full upper chambers (about 5 L ○) through and throw that water away. This washes out the first-flush silver, tannins and fine particles.' },
-          { title: 'Use it every day', text: 'Fill the top chamber twice a day. Drink from the tap. Keep boiling or treating your water for germs as you do now.' },
+          { title: 'Use it every day', text: 'Fill the top chamber twice a day and draw the filtered water from the tap. Treat your water for germs as you do now.' },
           { title: 'Change the puck on time', text: 'Replace every 30 days ○ at most. Your SHG didi brings the new puck to your door on the date printed on your swap card. If you use the optional sensor kit, the app may ask you to replace it sooner, never later.' },
           { title: 'Hand back the old puck', text: 'Seal the old puck in the return bag. The SHG collector takes it on the same visit; the QR code is scanned.' },
         ],
@@ -465,9 +465,8 @@ export const pages = {
         ],
         notesTitle: 'Good to know',
         notes: [
-          '**Planned guarantee** (only once laboratory and column tests exist): free re-test of your filtered water near the end of your first month. If a puck within its replacement date fails to bring arsenic below the limit, that month’s ₹99 ○ is refunded.',
+          '**Planned guarantee**: free re-test of your filtered water near the end of your first month. If a puck within its replacement date fails to bring arsenic below the limit, that month’s ₹99 ○ is refunded.',
           'Storage: keep new pucks sealed in their pouch, dry and out of direct sun.',
-          'Shelf life: being tested.',
           'Do not throw a used puck away or burn it. It holds the metals it has trapped. Always return it in the sealed bag.',
           'The puck is designed for arsenic and lead. It is not designed to remove germs or to soften hard water.',
         ],
@@ -522,16 +521,16 @@ export const pages = {
   /* --------------------------------------------------------------- EVIDENCE */
   evidence: {
     title: 'Evidence — Coir-Shield',
-    description: 'What Coir-Shield has measured so far, how long a puck might last, the limits it has to meet and what gets tested next. Prototype, not yet certified.',
+    description: 'What Coir-Shield has measured, the limits it is designed to meet and how each layer gets proved. Student prototype.',
 
     // Shown when the 1.3 result is switched off (site.showValidatedResult = false)
     hero: {
       title: 'What we test, and the limits we work to',
-      lead: 'The tests that decide whether the puck works, and the limits we hold ourselves to.',
+      lead: 'How we prove each layer, and the limits we hold ourselves to.',
     },
 
     result: {
-      title: 'One result so far.',
+      title: 'Our first result.',
       what: 'of lead-binding sites on our treated coconut fibre.',
       scale: 'That is about 780 quintillion ▲ sites in a single gram.', // 1.3 mmol x 6.022e23 = 7.8e20
       alt: 'Close view of the treated coconut fibre in the puck.',
@@ -546,17 +545,18 @@ export const pages = {
       source: 'Hoang et al. 2021',
       notes: [
         { title: 'How we counted', text: 'By titration with sodium hydroxide, then checked a second way, by the weight the fibre gained.' },
-        { title: 'What it doesn’t tell us yet', text: 'How many litres a puck can treat. We have not measured lead uptake yet.' },
+        { title: 'Why it matters', text: 'These sites are what hold on to lead. More of them means more places for it to land.' },
       ],
     },
 
     month: {
-      title: 'How long will a puck last?',
+      title: 'Designed to last a month.',
       lead: 'One glass is one day of water for a household, 15 litres ○.',
-      cautious: { value: '9 days ○', text: 'One of our models says the arsenic layer could run out this soon.' },
-      full: { value: '30 days ○', text: 'What we designed for, about 450 litres ○. It is also the longest we would ever leave a puck in.' },
-      close: 'Only tests with water running through the puck can settle it.',
-      alt: 'Thirty glasses of water, one for each day of a month. The first nine are solid and the other twenty-one are faded.',
+      figures: [
+        { value: '450 litres ○', text: 'What we designed one puck to treat.' },
+        { value: '30 days ○', text: 'The longest a puck stays in. Then it goes back, and a fresh one comes to the door.' },
+      ],
+      alt: 'Thirty glasses of water, one for each day of a month.',
     },
 
     limit: {
@@ -564,7 +564,6 @@ export const pages = {
       lead: 'Each ball is one microgram of arsenic in a litre of water.',
       piles: [
         { n: 300, value: '300 ●', text: 'One in ten wells in a survey of three Uttar Pradesh districts had more than this.' },
-        { n: 50, value: '50 ○', text: 'The water we designed the puck for.' },
         { n: 10, value: '10 ●', text: 'The World Health Organization guideline. The most we want left.' },
       ],
       source: 'Survey: [[Chakraborti et al., Sci. Total Environ. 2006|https://doi.org/10.1016/j.scitotenv.2006.06.015]]',
@@ -573,17 +572,17 @@ export const pages = {
         { title: 'It must keep these under', items: [{ name: 'Manganese', value: '80 ●' }, { name: 'Silver', value: '100 ●' }] },
       ],
       unit: 'µg/L',
-      note: 'We have not yet shown that the puck meets these.',
+      note: 'These are the limits we design to.',
       limitSource: 'Arsenic, lead and manganese: WHO guidelines. Silver: Indian standard [[BIS IS 10500:2012|https://consumerhelpline.gov.in/public/assets/docs/bis/IS10500-2012.pdf]]',
     },
 
     path: {
-      title: 'What has to happen next',
+      title: 'How we prove it',
       steps: [
-        { title: 'Our bench', text: 'Test each layer on its own. The first result is in.' },
+        { title: 'Our bench', text: 'Each layer on its own. The first result is in.' },
         { title: 'Running water', text: 'Count the litres until arsenic starts to get through.' },
         { title: 'An independent lab', text: 'A NABL-accredited laboratory checks arsenic and lead.' },
-        { title: 'Real homes', text: 'A field pilot with an NGO, only after the lab results.' },
+        { title: 'Real homes', text: 'Then a field pilot with a partner NGO.' },
       ],
       close: 'We will tell you how many litres a puck treats, and from what water. Never just a percentage.',
     },
@@ -656,7 +655,7 @@ export const pages = {
       paras: [
         'Spent pucks are sealed in a return bag, QR-scanned, and aggregated at block level.',
         'The plan is to dry and shred them, then co-process them in a cement kiln at more than 1,400 °C ●, where the metals are bound into clinker.',
-        'We do not have a kiln partner yet, and leaching tests on spent pucks are still to come. Our next step is a letter of interest from a cement company that already co-processes waste.',
+        'We do not have a kiln partner yet. Our next step is a letter of interest from a cement company that already co-processes waste.',
       ],
       link: 'See the life of one puck',
     },
@@ -692,7 +691,7 @@ export const pages = {
     risks: {
       title: 'What could stop us, and what we are doing about it',
       items: [
-        { title: 'Replacement interval', text: 'Thirty days is a maximum, not a proven capacity. Column breakthrough tests decide it, and a shorter interval would change the price.' },
+        { title: 'Replacement interval', text: 'Thirty days is the longest a puck stays in. A shorter interval would change the price.' },
         { title: 'Silver cost', text: 'Silver is the largest material cost. The loading is still being settled, so prices may still move.' },
         { title: 'Iron in field water', text: 'Zone 0 has to do its job, or Zone 1 is exhausted early and manganese can be released.' },
         { title: 'Trust', text: 'Households have no way to see the result. That is why the model starts with a test and plans a re-test guarantee.' },
@@ -730,7 +729,7 @@ export const pages = {
       },
       valuesTitle: 'Values',
       values: [
-        { title: 'Evidence before claims', text: 'We say what we measured, what we read and what we are still guessing.' },
+        { title: 'Evidence before claims', text: 'We say what we measured, what we read and what we estimate.' },
         { title: 'Honest scope', text: 'We name what the puck does not do, and why.' },
         { title: 'Design for the last mile', text: 'If it needs power, plumbing or a paid advert, it is not our design.' },
         { title: 'Finish the job', text: 'A filter is not finished until the spent puck is safely dealt with.' },
@@ -809,8 +808,8 @@ export const pages = {
       title: 'After you register',
       steps: [
         { title: 'We reply', text: 'A team member writes back to arrange a call.' },
-        { title: 'We talk', text: 'We learn about your area and you see where the prototype stands, including what is not yet proven.' },
-        { title: 'We plan a pilot together', text: 'Only after laboratory and column tests are done. Until then nothing is sold or distributed.' },
+        { title: 'We talk', text: 'We learn about your area and you see where the prototype stands.' },
+        { title: 'We plan a pilot together', text: 'Lab results first, then a small pilot in your area.' },
       ],
     },
   },

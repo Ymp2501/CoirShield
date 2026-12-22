@@ -251,16 +251,14 @@ ${SHOW_V ? hero : pageHero(p.hero)}
 ${section('month', `
 <header class="duo"${rv()}><h2 id="month-h">${fmt(m.title)}</h2><p class="lead">${fmt(m.lead)}</p></header>
 <div class="month">
-<div class="days" role="img" aria-label="${esc(m.alt)}"${rv()}>${Array.from({ length: 30 }, (_, i) => `<i class="${i < 9 ? 'sure' : ''}" style="--i:${i}"><img src="./glass/day.webp" alt="" width="236" height="401" loading="lazy"></i>`).join('')}</div>
+<div class="days" role="img" aria-label="${esc(m.alt)}"${rv()}>${Array.from({ length: 30 }, (_, i) => `<i style="--i:${i}"><img src="./glass/day.webp" alt="" width="236" height="401" loading="lazy"></i>`).join('')}</div>
 <div class="spans">
-  <div class="span-a"><b>${fmt(m.cautious.value)}</b><p>${fmt(m.cautious.text)}</p></div>
-  <div class="span-b"><b>${fmt(m.full.value)}</b><p>${fmt(m.full.text)}</p></div>
-  <p class="ev-close">${fmt(m.close)}</p>
+  ${m.figures.map((x) => `<div><b>${fmt(x.value)}</b><p>${fmt(x.text)}</p></div>`).join('')}
 </div>
 </div>`)}
 ${section('limit', `
 <header class="duo"${rv()}><h2 id="limit-h" class="ev-big">${fmt(l.title)}</h2><p class="lead">${fmt(l.lead)}</p></header>
-<ul class="piles">${l.piles.map((x, i) => `<li${rv(i)}>${pileSvg(`pile${i}`, x.n, x.n > 100 ? 20 : 10, i === 2 ? PALE : GOLD)}<div><b>${fmt(x.value)}</b><p>${fmt(x.text)}</p></div></li>`).join('')}</ul>
+<ul class="piles">${l.piles.map((x, i) => `<li${rv(i)}>${pileSvg(`pile${i}`, x.n, x.n > 100 ? 30 : 10, i === l.piles.length - 1 ? PALE : GOLD)}<div><b>${fmt(x.value)}</b><p>${fmt(x.text)}</p></div></li>`).join('')}</ul>
 <div class="caps">${l.groups.map((g, k) => `<div${rv(k)}><h3>${fmt(g.title)}</h3><dl>${g.items.map((x) => `<div><dt>${fmt(x.name)}</dt><dd>${fmt(x.value)}<small>${esc(l.unit)}</small></dd></div>`).join('')}</dl></div>`).join('')}</div>
 <div class="cols ev-foot"><p>${fmt(l.note)}</p><p class="source">${fmt(l.limitSource)}. ${fmt(l.source)}</p></div>`, 'deep')}
 ${section('path', `

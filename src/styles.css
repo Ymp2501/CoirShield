@@ -325,20 +325,17 @@ html:not(.js) .ev-lens { display: none; }
 .month { margin-top: clamp(36px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
 .days { display: grid; grid-template-columns: repeat(10, 1fr); row-gap: 14px; }
 .days i { display: block; min-width: 0; }
-.days img { width: 116%; max-width: none; margin-left: -5%; height: auto; mix-blend-mode: multiply; opacity: 0.34; }
-.days .sure img { opacity: 1; }
+.days img { width: 116%; max-width: none; margin-left: -5%; height: auto; mix-blend-mode: multiply; }
 .js .days i { transition: opacity 0.5s, transform 0.7s var(--out); transition-delay: calc(var(--i) * 32ms); }
 .js .days:not(.in) i { opacity: 0; transform: translateY(18px); }
 .spans > div { padding: 0 0 26px; }
-.spans .span-b { padding-top: 24px; border-top: 1px solid var(--line); }
-.spans b { display: block; font-size: clamp(3rem, 6vw, 5.4rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
-.spans .span-b b { color: rgba(21, 35, 31, 0.56); }
-.spans p:not(.ev-close) { margin-top: 10px; max-width: 34ch; }
-.spans .ev-close { margin-top: 0; padding-top: 24px; border-top: 1px solid var(--line); font-size: 1.3rem; }
+.spans > div + div { padding-top: 24px; border-top: 1px solid var(--line); }
+.spans b { display: block; font-size: clamp(2.8rem, 5.2vw, 4.8rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1; white-space: nowrap; }
+.spans p { margin-top: 10px; max-width: 34ch; }
 .ev-close { margin-top: clamp(40px, 5vw, 72px); font: 600 clamp(1.4rem, 2.5vw, 2.1rem)/1.24 var(--head); letter-spacing: -0.03em; max-width: 27em; }
 .ev-big { font-size: clamp(2.6rem, 7vw, 6rem); }
 .deep .lead, .ev-foot .source, .ev-foot .source a { color: rgba(238, 240, 232, 0.84); }
-.piles { margin-top: clamp(44px, 6vw, 80px); display: grid; grid-template-columns: 20fr 10fr 10fr; gap: clamp(24px, 4.5vw, 64px); align-items: end; }
+.piles { margin-top: clamp(44px, 6vw, 80px); display: grid; grid-template-columns: 30fr 10fr; gap: clamp(32px, 7vw, 110px); align-items: end; }
 .pile { display: block; width: 100%; height: auto; }
 .piles li > div { margin-top: 22px; min-height: 9.4em; }
 .piles b { font-size: clamp(2.6rem, 5.6vw, 5rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
@@ -465,7 +462,7 @@ td:last-child { padding-right: 0; }
   .ev-num { font-size: clamp(8rem, 46vw, 15rem); }
   .ev-lens { width: min(78vw, 380px); justify-self: center; }
   .month { grid-template-columns: minmax(0, 1fr); }
-  .piles { grid-template-columns: minmax(0, 1fr); gap: 40px; } .pile { width: calc(var(--cols) * 5%); } .piles li > div { min-height: 0; margin-top: 16px; }
+  .piles { grid-template-columns: minmax(0, 1fr); gap: 40px; } .pile { width: calc(var(--cols) * 3.33%); } .piles li > div { min-height: 0; margin-top: 16px; }
   .caps { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .path { grid-template-columns: minmax(0, 1fr); } .path li, .path li:first-child { padding: 0 0 34px 40px; background: none; }
   .path li::before, .path li:first-child::before { left: 9px; right: auto; top: 0; bottom: 0; width: 0; border-top: 0; border-left: 2px solid rgba(21, 35, 31, 0.22); } .path li:last-child::before { display: none; }

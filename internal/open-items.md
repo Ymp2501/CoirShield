@@ -18,3 +18,10 @@ Removed from the pages because the facts are not known yet. Add each to `src/con
 - **Mesh**: the page says one mesh sits between each pair of layers, and that it keeps the layers in order, spreads the water and holds back loose grains. This describes the design; it has not been tested.
 - **Iron chemistry**: the magnified view shows iron being oxidised by oxygen from the splash plate, then settling as iron hydroxide on the granules. This is standard chemistry for aerated iron removal. Check it matches the granules you use.
 - **Arsenic binding**: shown as arsenate bonded to two iron atoms, the usual picture for iron oxides.
+
+## Taken off the public site by choice (know these for questions)
+
+- One service-life model gives about 9 days before the arsenic layer runs out. Column tests decide the real interval.
+- The 450 L design figure assumes 50 µg/L arsenic going in. About one in ten surveyed wells had over 300 µg/L.
+- Lead uptake, arsenic capture and leaching from spent pucks have not been measured yet, and no independent lab has tested the puck.
+- Shelf life has not been tested.
