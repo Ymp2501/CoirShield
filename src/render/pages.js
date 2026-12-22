@@ -2,7 +2,7 @@
 import { site, pages, zones, lifecycle, charts } from '../content.js';
 import { esc, fmt, strip, pageHref } from './util.js';
 import { COLOURS } from '../atoms.js';
-import { housingSvg, carboxylateChart, unitChart } from './svg.js';
+import { housingSvg, fibreSvg, pileSvg, unitChart } from './svg.js';
 import { contactLink, HAS_EMAIL } from './layout.js';
 
 const SHOW_V = site.showValidatedResult === true;
@@ -225,27 +225,48 @@ ${HAS_EMAIL ? aside('help', p.help, `<p>${contactLink(site.footer.contactLabel)}
 
 /* -------------------------------------------------------------- EVIDENCE */
 function evidence() {
-  const p = pages.evidence, v = p.validated, r = p.regulatory;
+  const p = pages.evidence, r = p.result, f = p.fibres, m = p.month, l = p.limit, c = charts.carboxylate;
+  const forks = (x) => Math.round(x * 10), GOLD = ['#fff0b8', '#d8b84a', '#7d5c0c'], PALE = ['#ffffff', '#dfe9e2', '#7d928a'];
+  const hero = `
+<section class="ev-hero" aria-labelledby="page-h">
+  <img class="ev-coir" src="./coir.webp" alt="${esc(r.alt)}" width="1600" height="710" fetchpriority="high">
+  <div class="wrap">
+    <div class="ev-copy">
+      <h1 id="page-h">${fmt(r.title)}</h1>
+      <p class="ev-num"><b>${c.measured.value}</b><span>${esc(c.unit)}</span></p>
+      <p class="lead">${fmt(r.what)} ${fmt(r.scale)}</p>
+    </div>
+    <div class="ev-lens"><figure class="lens" data-play><canvas data-atoms="lead" role="img" aria-label="${esc(zones[2].atoms.alt)}"></canvas></figure><p>${fmt(r.lensNote)}</p></div>
+  </div>
+</section>
+${section('fibres', `
+<header class="duo"${rv()}><h2 id="fibres-h">${fmt(f.title)}</h2><p class="lead">${fmt(f.lead)}</p></header>
+<div class="fibres">
+  <figure${rv()}>${fibreSvg('fa', forks(c.measured.value), forks(c.measured.value), 13, `${strip(f.ours)}: ${c.measured.value} ${c.unit}, drawn as ${forks(c.measured.value)} forks.`)}<figcaption><b>${c.measured.value}</b> <span>${fmt(f.ours)}</span></figcaption></figure>
+  <figure${rv(1)}>${fibreSvg('fb', forks(c.benchmark.low), forks(c.benchmark.high), 13, `${strip(f.theirs)}: ${c.benchmark.low.toFixed(1)} to ${c.benchmark.high} ${c.unit}, drawn as ${forks(c.benchmark.low)} forks and ${forks(c.benchmark.high) - forks(c.benchmark.low)} fainter ones.`)}<figcaption><b>${c.benchmark.low.toFixed(1)}–${c.benchmark.high}</b> <span>${fmt(f.theirs)}<small>${esc(f.source)}</small></span></figcaption></figure>
+</div>
+<div class="cols ev-notes">${f.notes.map((x) => `<div><h3>${fmt(x.title)}</h3><p>${fmt(x.text)}</p></div>`).join('')}</div>`, 'tint')}`;
   return `
-${pageHero(p.hero)}
-${SHOW_V ? section('validated', `
-<div class="result">
-  <div>
-    <h2 id="validated-h">${fmt(v.title)}</h2>
-    <p class="huge">${charts.carboxylate.measured.value}<small>${esc(charts.carboxylate.unit)}</small></p>
-    ${carboxylateChart(charts.carboxylate)}
-  </div>
-  <div class="result-text">
-    ${paras(v.paras)}
-    <h3>${fmt(v.methodTitle)}</h3>${paras(v.method)}
-    <h3>${fmt(v.limitsTitle)}</h3><p>${fmt(v.limits)}</p>
-  </div>
-</div>`, 'tint') : ''}
-${aside('interval', p.interval, `<div class="prose">${paras(p.interval.paras)}</div>`)}
-${section('plan', `<header class="duo"${rv()}><h2 id="plan-h">${fmt(p.plan.title)}</h2><p class="lead">${fmt(p.plan.lead)}</p></header>${table(p.plan, p.plan.title)}`)}
-${aside('bench', p.bench, rows(p.bench.items), 'tint')}
-${section('regulatory', `<header class="duo"${rv()}><h2 id="regulatory-h">${fmt(r.title)}</h2><p class="lead">${fmt(r.lead)}</p></header>${table(r, r.title)}
-<div class="cols"><p>${fmt(r.framing)}</p><p>${fmt(r.note)}<span class="source">${fmt(r.source)}</span></p></div>`)}`;
+${SHOW_V ? hero : pageHero(p.hero)}
+${section('month', `
+<header class="duo"${rv()}><h2 id="month-h">${fmt(m.title)}</h2><p class="lead">${fmt(m.lead)}</p></header>
+<div class="month">
+<div class="days" role="img" aria-label="${esc(m.alt)}"${rv()}>${Array.from({ length: 30 }, (_, i) => `<i class="${i < 9 ? 'sure' : ''}" style="--i:${i}"><img src="./glass/day.webp" alt="" width="236" height="401" loading="lazy"></i>`).join('')}</div>
+<div class="spans">
+  <div class="span-a"><b>${fmt(m.cautious.value)}</b><p>${fmt(m.cautious.text)}</p></div>
+  <div class="span-b"><b>${fmt(m.full.value)}</b><p>${fmt(m.full.text)}</p></div>
+  <p class="ev-close">${fmt(m.close)}</p>
+</div>
+</div>`)}
+${section('limit', `
+<header class="duo"${rv()}><h2 id="limit-h" class="ev-big">${fmt(l.title)}</h2><p class="lead">${fmt(l.lead)}</p></header>
+<ul class="piles">${l.piles.map((x, i) => `<li${rv(i)}>${pileSvg(`pile${i}`, x.n, x.n > 100 ? 20 : 10, i === 2 ? PALE : GOLD)}<div><b>${fmt(x.value)}</b><p>${fmt(x.text)}</p></div></li>`).join('')}</ul>
+<div class="caps">${l.groups.map((g, k) => `<div${rv(k)}><h3>${fmt(g.title)}</h3><dl>${g.items.map((x) => `<div><dt>${fmt(x.name)}</dt><dd>${fmt(x.value)}<small>${esc(l.unit)}</small></dd></div>`).join('')}</dl></div>`).join('')}</div>
+<div class="cols ev-foot"><p>${fmt(l.note)}</p><p class="source">${fmt(l.limitSource)}. ${fmt(l.source)}</p></div>`, 'deep')}
+${section('path', `
+<h2 id="path-h"${rv()}>${fmt(p.path.title)}</h2>
+<ol class="path"${rv()}>${p.path.steps.map((x) => `<li><h3>${fmt(x.title)}</h3><p>${fmt(x.text)}</p></li>`).join('')}</ol>
+<p class="ev-close"${rv()}>${fmt(p.path.close)}</p>`)}`;
 }
 
 /* -------------------------------------------------------------- BUSINESS */

@@ -59,23 +59,34 @@ export function housingSvg(d) {
 }
 
 /* ----------------------------------------------------------------- CHARTS */
-const num = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 
-/** Our measurement against the literature range. Built from charts.carboxylate. */
-export function carboxylateChart(c) {
-  const m = c.measured, b = c.benchmark, at = (x) => `${((x / c.axisMax) * 100).toFixed(2)}%`;
+/** A coconut fibre with one carboxylate fork per 0.1 mmol/g. solid = certain, up to total = the top of a range. */
+export function fibreSvg(id, solid, total, slots, alt) {
+  const W = 1200, H = 210, gap = W / (slots + 1), y = (x) => 150 + Math.sin(x / 190 + 0.6) * 9 + Math.sin(x / 71) * 2.5;
+  const line = (dy, k) => `M-20 ${(y(-20) + dy).toFixed(1)}` + Array.from({ length: 41 }, (_, i) => { const x = i * 31; return `L${x} ${(y(x) + dy + Math.sin(x / 37 + k) * 1.6).toFixed(1)}`; }).join('');
+  const strands = [['#3f2816', 0, 34], ['#6b4526', -2, 27], ['#8a5c34', -5, 15], ['#a97745', -9, 5], ['#c79a63', -11, 1.6], ['#5a3920', 6, 3], ['#4a2e19', 11, 2]];
+  const fork = (i) => {
+    const x = gap * (i + 1), b = y(x) - 10, lean = ((i * 37) % 11) - 5, cx = x + lean, cy = b - 46;
+    return `<g class="fork${i >= solid ? ' maybe' : ''}" style="--i:${i}"><path d="M${x} ${b}L${cx} ${cy}M${cx} ${cy}l-17 -27M${cx} ${cy}l17 -27" class="fork-bond"/><circle cx="${x}" cy="${b}" r="11" fill="url(#${id}-c)"/><circle cx="${cx}" cy="${cy}" r="12" fill="url(#${id}-c)"/><circle cx="${cx - 17}" cy="${cy - 27}" r="14" fill="url(#${id}-o)"/><circle cx="${cx + 17}" cy="${cy - 27}" r="14" fill="url(#${id}-o)"/><path d="M${cx + 11.5} ${cy - 27}h11" class="fork-minus"/></g>`;
+  };
+  const ball = (n, a, m, d) => `<radialGradient id="${id}-${n}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>`;
   return `
-<figure class="chart" role="group" aria-label="${esc(`${c.title}. ${m.label}: ${m.value} ${c.unit}. ${b.label}: ${num(b.low)} to ${num(b.high)} ${c.unit}.`)}">
-  <div class="gauge" aria-hidden="true">
-    <span class="gauge-range" style="left:${at(b.low)};width:${at(b.high - b.low)}"></span>
-    <span class="gauge-fill" style="width:${at(m.value)}"></span>
-  </div>
-  <dl class="gauge-key">
-    <div><dt><i class="k-own"></i>${esc(m.label)}</dt><dd>${m.value} ${esc(c.unit)}</dd></div>
-    <div><dt><i class="k-lit"></i>${esc(b.label)}</dt><dd>${num(b.low)}–${num(b.high)} ${esc(c.unit)}</dd></div>
-  </dl>
-  <figcaption>${fmt(c.caption)}</figcaption>
-</figure>`;
+<svg class="fibre" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(alt)}">
+  <defs>${ball('c', '#8d9793', '#4b524f', '#161b19')}${ball('o', '#f3a79c', '#c8463a', '#64180f')}</defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">${strands.map(([c, dy, w], k) => `<path d="${line(dy, k * 2)}" stroke="${c}" stroke-width="${w}"/>`).join('')}</g>
+  ${Array.from({ length: total }, (_, i) => fork(i)).join('')}
+</svg>`;
+}
+
+/** n balls of arsenic, in rows of `cols`. One pattern tile, so 300 cost no more than 10. */
+export function pileSvg(id, n, cols, tone) {
+  const T = 20, rows = Math.ceil(n / cols), [a, m, d] = tone;
+  return `
+<svg class="pile" viewBox="0 0 ${cols * T} ${rows * T}" style="--cols:${cols}" aria-hidden="true">
+  <defs><radialGradient id="${id}-g" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+  <pattern id="${id}" width="${T}" height="${T}" patternUnits="userSpaceOnUse"><circle cx="${T / 2}" cy="${T / 2}" r="${T / 2 - 1.2}" fill="url(#${id}-g)"/></pattern></defs>
+  <rect width="${cols * T}" height="${rows * T}" fill="url(#${id})"/>
+</svg>`;
 }
 
 /** Where the price of one puck goes. Built from charts.unit. */

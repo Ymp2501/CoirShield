@@ -70,17 +70,13 @@ export const site = {
    -------------------------------------------------------------------------- */
 export const charts = {
   carboxylate: {
-    title: 'Zone 2 carboxylate site density',
     unit: 'mmol/g',
-    axisMax: 1.6, // right-hand edge of the chart, in mmol/g (layout only)
-    measured: { label: 'Coir-Shield citrate-coir (our measurement)', value: 1.3, tag: '▲' },
+    measured: { value: 1.3, tag: '▲' },
     benchmark: {
-      label: 'Citric-acid-esterified lignocellulose (Hoang et al. 2021)',
       low: 1.0,
       high: 1.2,
       tag: '●',
     },
-    caption: 'Site density counts the binding sites on the fibre. It is not a lead-removal result: we have not measured lead uptake yet.',
   },
 
   // Where each rupee of the planned puck price goes. All estimates (○).
@@ -526,83 +522,70 @@ export const pages = {
   /* --------------------------------------------------------------- EVIDENCE */
   evidence: {
     title: 'Evidence — Coir-Shield',
-    description: 'Coir-Shield evidence base: what is measured so far, the validation plan, what decides the replacement interval, and WHO and BIS regulatory anchors. Prototype, not yet certified.',
+    description: 'What Coir-Shield has measured so far, how long a puck might last, the limits it has to meet and what gets tested next. Prototype, not yet certified.',
 
+    // Shown when the 1.3 result is switched off (site.showValidatedResult = false)
     hero: {
-      title: 'What we have measured, and what comes next',
-      lead: 'One result from our own bench so far. After it, the tests that decide whether the puck works, and the limits we hold ourselves to.',
+      title: 'What we test, and the limits we work to',
+      lead: 'The tests that decide whether the puck works, and the limits we hold ourselves to.',
     },
 
-    validated: {
-      title: 'Binding sites on our citrate-coir',
-      paras: [
-        'Zone 2 depends on carboxylate groups: they are the sites that hold lead. We measured how many there are per gram of our citrate-coir.',
-        'Result: 1.3 mmol/g ▲. The literature benchmark for citric-acid-esterified lignocellulose is 1.0–1.2 mmol/g ● (Hoang et al. 2021).',
-      ],
-      methodTitle: 'How we measured it',
-      method: [
-        'NaOH back-titration, against HCl that we standardised with Na₂CO₃.',
-        'Corroborated gravimetrically, as an independent cross-check.',
-      ],
-      limitsTitle: 'What this result does not show',
-      limits: 'Site density is a capacity indicator. It does not tell us how many litres a puck treats before lead breaks through. That needs the column tests listed below.',
+    result: {
+      title: 'One result so far.',
+      what: 'of lead-binding sites on our treated coconut fibre.',
+      scale: 'That is about 780 quintillion ▲ sites in a single gram.', // 1.3 mmol x 6.022e23 = 7.8e20
+      alt: 'Close view of the treated coconut fibre in the puck.',
+      lensNote: 'What a site does: hold on to lead. A model, not to scale.',
     },
-    interval: {
+
+    fibres: {
+      title: 'Just above the published range.',
+      lead: 'Each fork is 0.1 mmol ▲ of binding sites on a gram of fibre.',
+      ours: 'Our fibre',
+      theirs: 'Published range for similar fibre',
+      source: 'Hoang et al. 2021',
+      notes: [
+        { title: 'How we counted', text: 'By titration with sodium hydroxide, then checked a second way, by the weight the fibre gained.' },
+        { title: 'What it doesn’t tell us yet', text: 'How many litres a puck can treat. We have not measured lead uptake yet.' },
+      ],
+    },
+
+    month: {
       title: 'How long will a puck last?',
-      paras: [
-        'We designed for about 450 L ○: 15 L a day for 30 days ○, with 50 µg/L ○ of arsenic going in and no more than 10 µg/L ● coming out.',
-        'Thirty days is the longest we would leave a puck in. Column tests will set the real interval.',
-        'One service-life model suggested arsenic capacity could run out in about 9 days ○ under its default inputs. We show that number because it is the one that could change the product most.',
-      ],
+      lead: 'One glass is one day of water for a household, 15 litres ○.',
+      cautious: { value: '9 days ○', text: 'One of our models says the arsenic layer could run out this soon.' },
+      full: { value: '30 days ○', text: 'What we designed for, about 450 litres ○. It is also the longest we would ever leave a puck in.' },
+      close: 'Only tests with water running through the puck can settle it.',
+      alt: 'Thirty glasses of water, one for each day of a month. The first nine are solid and the other twenty-one are faded.',
     },
 
-    bench: {
-      title: 'How we test',
-      lead: 'Performance will be reported as bed volumes or litres to breakthrough at a stated influent concentration. We do not report a bare removal percentage.',
-      items: [
-        { title: 'Dissolved oxygen (DO) sensor', text: 'Tracks oxygen in the test water. Oxygen affects how iron and arsenic behave, so we log it during runs.' },
-        { title: 'Oxidation-reduction potential (ORP) sensor', text: 'Shows whether the water is reducing or oxidising. IGP aquifers are reducing, which is why As(III) dominates there.' },
-        { title: 'Silver nanoparticle check', text: 'Quality check by spectrophotometer: a surface plasmon resonance peak at 400–420 nm ●.' },
-        { title: 'Independent laboratory', text: 'Not yet tested by an independent lab. To be tested at a NABL-accredited laboratory before any field pilot: arsenic by IS 3025 (Part 37), lead by IS 3025 (Part 47). ' },
+    limit: {
+      title: 'The target is tiny.',
+      lead: 'Each ball is one microgram of arsenic in a litre of water.',
+      piles: [
+        { n: 300, value: '300 ●', text: 'One in ten wells in a survey of three Uttar Pradesh districts had more than this.' },
+        { n: 50, value: '50 ○', text: 'The water we designed the puck for.' },
+        { n: 10, value: '10 ●', text: 'The World Health Organization guideline. The most we want left.' },
       ],
+      source: 'Survey: [[Chakraborti et al., Sci. Total Environ. 2006|https://doi.org/10.1016/j.scitotenv.2006.06.015]]',
+      groups: [
+        { title: 'It has to bring these down to', items: [{ name: 'Arsenic', value: '10 ●' }, { name: 'Lead', value: '10 ●' }] },
+        { title: 'It must keep these under', items: [{ name: 'Manganese', value: '80 ●' }, { name: 'Silver', value: '100 ●' }] },
+      ],
+      unit: 'µg/L',
+      note: 'We have not yet shown that the puck meets these.',
+      limitSource: 'Arsenic, lead and manganese: WHO guidelines. Silver: Indian standard [[BIS IS 10500:2012|https://consumerhelpline.gov.in/public/assets/docs/bis/IS10500-2012.pdf]]',
     },
 
-    plan: {
-      title: 'What we test next',
-      lead: 'Bench tests first, then columns, then an independent laboratory, then the field.',
-      columns: ['Test', 'How', 'Pass mark'],
-      rows: [
-        ['V1 · Carboxyl density', 'NaOH back-titration', 'Done: 1.3 mmol/g ▲ against a benchmark of 1.0–1.2 mmol/g ●'],
-        ['V2 · Oxidant capacity', 'Iodometric titration of Zone 1', 'Set before the run'],
-        ['V3 · Anion capture', 'Phosphate as an arsenate stand-in, molybdenum blue read at 880 nm ●', 'Fe–Mn-loaded biochar must remove more phosphate than unloaded biochar at the same spike, with triplicate means ± SD not overlapping. The spike and acceptance threshold are fixed before the run.'],
-        ['V4 · Lead uptake', 'Raw coir against treated coir against esterified coir', 'Set before the run'],
-        ['V5 · Silver release', 'Silver in the treated water', 'Below 0.1 mg/L ●'],
-        ['V6 · Manganese release', 'With and without Zone 0, which is designed to take out about 98% ○ of the iron', 'Below 0.08 mg/L ● (WHO)'],
-        ['V7 · Flow decline', 'Flow rate as the puck ages', 'Stays near the designed 3–4 L an hour ○'],
-        ['“What we add” panel', 'Everything the puck could add to the water', 'Set before the run'],
-        ['Container blank', 'The same test with no puck, to rule out the housing', 'No change from blank'],
-        ['Column breakthrough', 'Litres treated before the outlet reaches 10 µg/L ●, across pH 6.5–8.0 ○', 'About 450 L ○ with 50 µg/L ○ of arsenic going in. A second run uses 300 µg/L ○.'],
-        ['Ester stability', 'Do the binding sites last for 30 days ○ in water', 'Set before the run'],
-        ['TCLP leaching', 'Do spent pucks hold on to their metals', 'Set before the run'],
-        ['Independent lab verification', 'To be tested at a NABL-accredited laboratory: arsenic by IS 3025 (Part 37), lead by IS 3025 (Part 47).', 'Before any field pilot'],
-        ['NGO field pilot', 'Real households, real water', 'After the laboratory results'],
+    path: {
+      title: 'What has to happen next',
+      steps: [
+        { title: 'Our bench', text: 'Test each layer on its own. The first result is in.' },
+        { title: 'Running water', text: 'Count the litres until arsenic starts to get through.' },
+        { title: 'An independent lab', text: 'A NABL-accredited laboratory checks arsenic and lead.' },
+        { title: 'Real homes', text: 'A field pilot with an NGO, only after the lab results.' },
       ],
-    },
-
-    regulatory: {
-      title: 'The limits we work to',
-      lead: 'We design against two documents: the WHO Guidelines for Drinking-water Quality (GDWQ), 4th edition, with its 2021 manganese addendum, and the Indian standard BIS IS 10500:2012.',
-      columns: ['Parameter', 'WHO GDWQ', 'IS 10500:2012 acceptable limit', 'IS 10500:2012 table', 'Role in Coir-Shield'],
-      rows: [
-        ['Arsenic', '10 µg/L ● (provisional)', '0.01 mg/L ●', 'Table 3 (toxic)', 'Captured by the puck'],
-        ['Lead', '10 µg/L ● (provisional)', '0.01 mg/L ●, no relaxation', 'Table 3 (toxic)', 'Captured by the puck'],
-        ['Manganese', '0.08 mg/L ● (2021)', '0.1 mg/L ● (permissible 0.3 mg/L ●)', 'Table 2 (undesirable)', 'Must not be released from Zone 1'],
-        ['Silver', 'No guideline value. WHO notes that up to about 0.1 mg/L ● could be tolerated without risk to health', '0.1 mg/L ●, no relaxation', 'Table 2 (undesirable)', 'Must not be released from Zone 2'],
-        ['Hardness', 'No health-based guideline', 'Not a Coir-Shield parameter', 'Not applicable', 'Left alone'],
-      ],
-      framing: 'The two contaminants Coir-Shield targets, arsenic and lead, are in IS 10500’s toxic table (Table 3). Iron, which Zone 0 removes only to protect the arsenic zone, is in the “undesirable in excess” table (Table 2), as are silver and manganese, which the puck could add and must keep below their limits.',
-      note: 'These are the yardsticks for the tests above. We have not yet shown that the puck meets them.',
-      source: 'Sources: [[BIS IS 10500:2012|https://consumerhelpline.gov.in/public/assets/docs/bis/IS10500-2012.pdf]] · [[WHO silver fact sheet, 2022|https://cdn.who.int/media/docs/default-source/wash-documents/water-safety-and-quality/chemical-fact-sheets-2022/silver-fact-sheet-2022.pdf]]',
+      close: 'We will tell you how many litres a puck treats, and from what water. Never just a percentage.',
     },
   },
 

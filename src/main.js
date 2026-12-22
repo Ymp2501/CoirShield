@@ -123,6 +123,16 @@ document.querySelectorAll('[data-glasses]').forEach((box) => {
   });
 });
 
+/* A reaction that simply plays while it is on screen (Evidence) */
+document.querySelectorAll('[data-play] canvas').forEach((c) => {
+  new IntersectionObserver(async (e) => {
+    const on = e[0].isIntersecting;
+    if (!on && !c.atoms) return;
+    const a = await atoms(c);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) a.still(1); else { a.auto = true; a.run(on); }
+  }).observe(c);
+});
+
 /* The same reactions inside "The chemistry" (How it works): they play while the panel is open */
 document.querySelectorAll('details').forEach((d) => {
   const c = d.querySelector('[data-atoms]'), list = d.querySelector('.atom-steps');

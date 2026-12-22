@@ -13,6 +13,7 @@ Plain HTML, CSS and vanilla JavaScript. Vite is the only dependency.
 | `src/main.js` | Menu, tabs, the glasses test and the Home scroll scene. The site works without it. |
 | `src/puck.js` | The 3D puck (WebGL, no library). |
 | `src/atoms.js` | The magnified reactions: ball-and-stick models on a 2D canvas, one scene per layer. Text for them is `zones[].atoms` in `src/content.js`. |
+| `public/coir.webp`, `public/glass/day.webp` | Evidence page: the coir close-up and the one-day glass. The fibre and arsenic drawings are built in `src/render/svg.js` from the numbers in `src/content.js`. |
 | `public/glass/0–7.webp` | The rendered glass. 0 is empty, 1–5 lower the test strip, 5–7 turn it from pale to rust. |
 | `internal/` | Team notes, never published. `open-items.md` lists the facts still missing. |
 | `*.html` (six files) | Empty page shells. Vite fills them from `content.js`. |
