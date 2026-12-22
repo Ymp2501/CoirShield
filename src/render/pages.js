@@ -301,7 +301,6 @@ function team() {
         ${x.image ? `<img src="./team/${esc(x.image)}" alt="${esc(x.alt || '')}" width="720" height="960"${i ? '' : ' fetchpriority="high"'}>` : ''}
         <h3>${fmt(x.name)}</h3><p class="crew-role">${x.founder ? `${fmt(m.founderLabel)}, ` : ''}${fmt(x.role)}</p>${x.resp ? `<p>${fmt(x.resp)}</p>` : ''}
       </li>`).join('')}</ul>
-    <p class="fine crew-note">${fmt(m.caption)}</p>
   </div>
 </section>
 ${section('story', `

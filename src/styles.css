@@ -438,7 +438,6 @@ td:last-child { padding-right: 0; }
 .crew img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; }
 .crew h3 { margin-top: 18px; font: 600 clamp(1.15rem, 1.9vw, 1.75rem)/1.15 var(--body); letter-spacing: -0.035em; }
 .crew-role { margin-top: 5px; color: var(--muted); font-size: 1.02rem; } .crew .founder .crew-role { color: var(--teal); font-weight: 500; }
-.crew-note { margin-top: 34px; max-width: 64ch; }
 .tm-story { display: grid; grid-template-columns: 1fr 1.9fr; gap: 28px clamp(32px, 6vw, 100px); }
 .tm-story p:first-child { font: 500 clamp(1.45rem, 2.5vw, 2.2rem)/1.32 var(--body); letter-spacing: -0.032em; }
 .tm-story p + p { margin-top: 26px; font-size: 1.12rem; color: var(--muted); max-width: 48ch; }

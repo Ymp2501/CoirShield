@@ -739,14 +739,13 @@ export const pages = {
     members: {
       title: 'Who we are',
       founderLabel: 'Co-founder',
-      caption: 'Behind each name is something from the puck: coconut-shell biochar, the shell, coconut coir and iron-removal granules.',
       list: [
-        // image: a file in public/team/. The four now are materials from the puck; to use a portrait,
+        // image: a file in public/team/. Two are still materials from the puck; to use a portrait,
         // add the photo there (3:4, about 720 x 960) and change the name here, with alt: 'Portrait of …'.
         // Optional: resp: '…' (one line on what they do).
-        { name: 'Vardaan Potdar', role: 'CTO', founder: true, image: 'char.webp' },
+        { name: 'Vardaan Potdar', role: 'CTO', founder: true, image: 'vardaan-potdar.webp', alt: 'Portrait of Vardaan Potdar' },
         { name: 'Swarit Garg', role: 'CFO', founder: true, image: 'shell.webp' },
-        { name: 'Aradhya Tibrewalla', role: 'CSO', image: 'coir.webp' },
+        { name: 'Aradhya Tibrewalla', role: 'CSO', image: 'aradhya-tibrewalla.webp', alt: 'Portrait of Aradhya Tibrewalla' },
         { name: 'Ayush Agarwal', role: 'COO', image: 'sand.webp' },
       ],
       coachLabel: 'Mentor / teacher adviser',
