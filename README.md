@@ -10,11 +10,13 @@ Plain HTML, CSS and vanilla JavaScript. Vite is the only dependency.
 | `src/content.js` | **Every word, number and provenance tag.** Edit this file to change facts. |
 | `src/render/` | Turns `content.js` into HTML at build time (layout only, no facts). |
 | `src/styles.css` | The brand system (see `BRAND.md`). |
-| `src/main.js` | Small enhancements: mobile menu, tabs, scroll reveal. The site works without it. |
+| `src/main.js` | Menu, tabs, the glasses test and the Home scroll scene. The site works without it. |
+| `src/puck.js` | The 3D puck (WebGL, no library). |
+| `internal/` | Team notes, never published. `open-items.md` lists the facts still missing. |
 | `*.html` (six files) | Empty page shells. Vite fills them from `content.js`. |
 | `vite.config.js` | The build, including the small plugin that pre-renders the pages. |
 | `scripts/verify.mjs` | Checks links, provenance tags and banned terms in the built site. |
-| `public/` | Favicon and the logo mark. |
+| `public/` | Favicon, logo mark and the still images shown until the 3D starts. |
 
 ## Run it on your computer
 
@@ -40,17 +42,15 @@ npm run build
 npm run verify
 ```
 
-`verify` fails if a link is broken, a number has no ▲ ● ○ tag, or a banned term appears.
+`verify` fails if a link is broken, a number in `content.js` has no source mark, or a mark, status label, placeholder or banned term reaches the site.
 
 ## Editing rules
 
-1. Every number gets one tag straight after it: `▲` our measurement, `●` literature or standard, `○` target.
-2. Unknown facts are written `[TBD: what is needed]`. They show as highlighted placeholders.
+1. Every number in `content.js` gets one mark straight after it: `▲` our measurement, `●` literature or standard, `○` design figure or estimate. The site strips the marks, so describe ○ numbers honestly in words.
+2. Leave unknown facts out and list them in `internal/open-items.md`.
 3. Sources are written `[[label|https://link]]`. Numbers inside a source label need no tag.
 4. Switches near the top of `src/content.js`:
    - `noindex` — `false` lets search engines index the site.
-   - `theme` — `'light'` or `'dark'` for the whole site.
-   - `darkHero` — `true` puts the Home hero on a dark band.
    - `showValidatedResult` — `false` hides our own 1.3 mmol/g measurement everywhere until replicates and spread are ready.
 5. Never add process recipes (concentrations, times, temperatures, loadings, masses).
 

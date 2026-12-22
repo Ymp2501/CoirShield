@@ -17,6 +17,7 @@ function coirShieldPages() {
     transformIndexHtml: {
       order: 'pre',
       async handler(html, ctx) {
+        if (!html.includes('<!--cs:head-->')) return html; // not one of our page shells
         const mod = server
           ? await server.ssrLoadModule('/src/render/index.js')
           : await import('./src/render/index.js');

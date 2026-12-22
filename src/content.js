@@ -4,20 +4,22 @@
    Edit here; never edit the layout files to change a fact.
 
    RULES WHEN EDITING
-   1. Every number must be followed by ONE provenance tag:
-        ▲ = our own validated measurement
+   1. Every number still carries ONE source mark in this file, right after it:
+        ▲ = our own measurement
         ●  = literature / official source
-        ○ = design target or estimate
-      Write it right after the number and unit, e.g. "0.01 mg/L ●".
-   2. Anything not yet known is written as [TBD: what is needed].
-      It shows on the site as a highlighted placeholder.
+        ○ = design figure or estimate
+      The marks are for the team only: the build strips them, so visitors never
+      see them. Because of that, a ○ number must be described honestly in words
+      ("designed for", "about", "estimate", "planned").
+   2. Leave out anything not yet known. Open items live in internal/open-items.md.
    3. Markup you can use inside any text:
         **bold**
         [[source label|https://link]]   a source link (numbers inside it need no tag)
         [[note]]                        a source note with no link
         {{hi|हिन्दी}}                     Hindi text
    4. Run `npm run build` then `npm run verify` after every edit. The verify
-      script fails if a number has no tag or a banned term appears.
+      script fails if a number has no mark here, or if a mark, status label,
+      placeholder or banned term reaches the built site.
    5. Never add process recipes (concentrations, times, temperatures, loadings,
       masses). Describe what a zone does, not how it is made.
    ========================================================================== */
@@ -31,50 +33,31 @@ export const site = {
   // false -> pages may be indexed
   noindex: true,
 
-  // Colour scheme for the whole site: 'light' or 'dark'. (A build setting, not a visitor toggle.)
-  theme: 'light',
-  // true -> the Home hero sits on a dark band (brand rule: dark for the Home hero only). false -> hero is light too.
-  darkHero: true,
-
   // true  -> show our own carboxyl-density measurement (▲) on Home, How It Works and Evidence
   // false -> hide it everywhere until replicates (n) and ± SD are ready to publish
   showValidatedResult: true,
 
   // Team email address. Leave empty ('') to hide every contact button and the Contact section.
-  contactEmail: '[TBD: team contact email]',
+  contactEmail: '',
 
   nav: [
     { id: 'index', label: 'Home' },
-    { id: 'how-it-works', label: 'How It Works' },
-    { id: 'customers', label: 'For Customers' },
+    { id: 'how-it-works', label: 'How it works' },
+    { id: 'customers', label: 'Using it' },
     { id: 'evidence', label: 'Evidence' },
-    { id: 'business', label: 'Business & Impact' },
+    { id: 'business', label: 'Business' },
     { id: 'team', label: 'Team' },
-    { id: 'partners', label: 'Partner With Us' },
+    { id: 'partners', label: 'Partner with us' },
   ],
   navToggleLabel: 'Menu',
   skipLink: 'Skip to main content',
 
-  disclaimer: {
-    title: 'Prototype — not yet certified',
-    text: 'Coir-Shield is a student research prototype. It has not been certified by any authority or tested by an independent laboratory, and we make no claim that water passed through it is fit for drinking. Figures marked ○ are design targets or estimates that still need validation.',
-  },
-
-  provenance: {
-    title: 'How to read our numbers',
-    intro: 'Every number on this site carries one of three marks, so you can always tell what we have measured from what we are aiming for.',
-    items: [
-      { tag: '▲', name: 'Validated', desc: 'Our own measurement, made on our bench and cross-checked.' },
-      { tag: '●', name: 'Literature', desc: 'A published benchmark, guideline, standard or official source.' },
-      { tag: '○', name: 'Target', desc: 'A design target or estimate that is still pending validation.' },
-    ],
-  },
+  disclaimer: 'Coir-Shield is a student research prototype. It is not certified, it has not yet been tested by an independent laboratory, and we make no claim that water passed through it is fit for drinking.',
 
   footer: {
     blurb: 'A low-cost, zero-electricity, gravity-fed household water filter puck made largely from coconut agricultural waste.',
     school: 'Jayshree Periwal International School (JPIS), Jaipur',
     navTitle: 'Pages',
-    legendTitle: 'Number key',
     contactTitle: 'Contact',
     contactLabel: 'Email the team',
     rights: 'Coir-Shield student team.',
@@ -87,8 +70,6 @@ export const site = {
    -------------------------------------------------------------------------- */
 export const charts = {
   carboxylate: {
-    status: 'validated',
-    statusLabel: 'Validated ▲',
     title: 'Zone 2 carboxylate site density',
     unit: 'mmol/g',
     axisMax: 1.6, // right-hand edge of the chart, in mmol/g (layout only)
@@ -99,45 +80,25 @@ export const charts = {
       high: 1.2,
       tag: '●',
     },
-    caption: 'Site density counts the binding sites on the fibre. It is not a lead-removal result: lead uptake still has to be measured.',
+    caption: 'Site density counts the binding sites on the fibre. It is not a lead-removal result: we have not measured lead uptake yet.',
   },
 
-  breakthrough: {
-    status: 'pending',
-    statusLabel: 'Pending ○',
-    title: 'Breakthrough curve (outlet concentration against litres treated)',
-    xLabel: 'Litres treated',
-    yLabel: 'Outlet concentration',
-    limit: { label: 'WHO guideline', value: 10, unit: 'µg/L', tag: '●' },
-    target: { label: 'Design target', value: 450, unit: 'L', tag: '○', approx: true },
-    influent: 'Planned influent: 50 µg/L ○ arsenic (standard tier), 300 µg/L ○ arsenic (high tier) and 150 µg/L ○ lead.',
-    pendingLabel: 'No data yet',
-    pendingNote: 'Schematic only. The dashed lines mark the guideline and our design target; no measured points exist yet.',
-    preliminaryNote: 'Preliminary data. Not yet replicated.',
-    // When results exist, add points as { litres: number, ugL: number } and set status to 'preliminary'.
-    points: [],
-  },
-
-  // Where each rupee of the target puck price goes. All estimates (○).
+  // Where each rupee of the planned puck price goes. All estimates (○).
   unit: {
-    status: 'preliminary',
-    statusLabel: 'Estimate ○',
     title: 'Where the price of one puck goes',
     price: 99, // ₹, target monthly price with a returned puck
-    priceLabel: '₹99 ○ target price per puck',
+    priceLabel: '₹99 ○',
     items: [
       { label: 'Puck materials', value: 38, tag: '○' },
       { label: 'SHG seller margin and collection', value: 17.85, tag: '○' },
       { label: 'Transport', value: 2, tag: '○' },
-      { label: 'Kiln co-processing (not yet quoted)', value: 5, tag: '○' },
+      { label: 'Kiln co-processing', value: 5, tag: '○' },
       { label: 'Re-test and refund reserve', value: 15, tag: '○' },
       { label: 'SMS / missed-call swap reminder', value: 0.5, tag: '○' },
       { label: 'Dated swap card and Hindi report-card printing', value: 1, tag: '○' },
       { label: 'Contribution', value: 19.65, tag: '○', highlight: true },
     ],
-    // Shown when the items above do not add up to the price.
-    remainderLabel: '[TBD: the cost lines above do not add up to the price — confirm the missing line]',
-    caption: 'Contribution is ₹19.65 ○ per ₹99 ○ puck, about 20% ○. Every figure here is an estimate, to be confirmed after final costing. Manufacturing labour, curing and synthesis energy, batch QC, and the return bag and QR code are not yet broken out. [TBD: add them, or confirm they are inside puck materials]',
+    caption: 'About ₹19.65 ○ of each ₹99 ○ puck, roughly 20% ○, is left to cover fixed costs. These are our estimates. They do not yet include manufacturing labour, curing and synthesis energy, batch quality control, or the return bag and QR code.',
     footnote: 'Bill of materials priced at industrial commodity rates. The prototype itself was built with retail-sourced material, which costs more.',
   },
 };
@@ -152,14 +113,16 @@ export const zones = [
     label: 'Zone 0',
     name: 'Iron pre-removal',
     short: 'Iron guard',
-    stops: 'Stops iron', // label on the 3D puck
+    head: 'Iron stops first.',
+    material: 'Iron-removal granules',
+    stops: 'Iron stops here', // label on the 3D puck
     plain: 'Takes dissolved iron out of the water first, so it cannot use up the arsenic chemistry in the next zone.',
-    target: 'Design target: remove ~98% ○ of dissolved iron (Fe²⁺) before the water reaches Zone 1. Iron removal protects the arsenic zone; we do not claim it as a health benefit.',
+    target: 'Designed to take out about 98% ○ of dissolved iron (Fe²⁺) before the water reaches Zone 1. That protects the arsenic zone; we do not claim it as a health benefit.',
     chemistryTitle: 'The chemistry',
     chemistry: [
       'This is the gating requirement for the whole puck. Groundwater in the field carries far more dissolved iron (Fe²⁺) than arsenic.',
       'Left alone, field-level Fe²⁺ would use up ~65× ○ more MnO₂ in Zone 1 than As(III) does (a stoichiometric estimate), and would release Mn²⁺ far above the WHO limit of 0.08 mg/L ●.',
-      'Removing iron first protects the oxidant in Zone 1 and keeps manganese release in check. Both claims are pending validation.',
+      'Removing iron first protects the oxidant in Zone 1 and keeps manganese release in check. Our bench tests are set up to check both.',
     ],
   },
   {
@@ -167,9 +130,11 @@ export const zones = [
     label: 'Zone 1',
     name: 'Fe-Mn coconut-shell biochar',
     short: 'Arsenic zone',
-    stops: 'Oxidises and holds arsenic', // label on the 3D puck
+    head: 'Then arsenic.',
+    material: 'Coconut-shell biochar',
+    stops: 'Arsenic stops here', // label on the 3D puck
     plain: 'Changes arsenic into a form that sticks, then holds on to it, all on one surface.',
-    target: 'Target contaminant: arsenic. This is the only zone designed to capture arsenic.',
+    target: 'The only zone designed to capture arsenic.',
     chemistryTitle: 'The chemistry',
     chemistry: [
       'In the reducing aquifers of the Indo-Gangetic Plain, arsenic is mostly As(III), which is uncharged at drinking-water pH and hard to adsorb.',
@@ -182,10 +147,12 @@ export const zones = [
     label: 'Zone 2',
     name: 'Citrate-coir with silver',
     short: 'Lead zone',
-    stops: 'Captures lead', // label on the 3D puck
+    head: 'Lead goes last.',
+    material: 'Treated coconut coir',
+    stops: 'Lead stops here', // label on the 3D puck
     plain: 'Coconut fibre with negatively charged sites captures lead last, and mops up any manganese released upstream. A little silver stops slime growing inside the puck.',
-    target: 'Target contaminant: lead (Pb²⁺).',
-    validatedTarget: 'Measured site density: 1.3 mmol/g ▲.',
+    target: 'Designed to capture lead (Pb²⁺).',
+    validatedTarget: 'We measured 1.3 mmol/g ▲ of binding sites on the fibre.',
     chemistryTitle: 'The chemistry',
     chemistry: [
       'Citric-acid treatment gives the alkali-pretreated coir carboxylate groups. At drinking-water pH these carry a negative charge and capture metal cations such as Pb²⁺.',
@@ -203,13 +170,13 @@ export const lifecycle = {
   centre: ['Life of', 'one puck'],
   alt: 'Diagram of the life of one Coir-Shield puck: made from coconut waste, offered after a free water test, delivered to the door by a self-help group, used at home, returned in a sealed bag, aggregated at block level, and co-processed in a cement kiln.',
   steps: [
-    { icon: 'factory', short: 'Made', title: 'Made', text: 'The puck is made largely from coconut agricultural waste: shell for the biochar, coir fibre for the lead zone.' },
-    { icon: 'flask', short: 'Tested', title: 'Water tested first', text: 'A partner NGO runs free water-testing camps and refers households whose water is above the limit.' },
-    { icon: 'users', short: 'Delivered', title: 'Sold and swapped at the door', text: 'Women’s self-help groups (SHGs, NRLM) sell the puck and swap it at the door each month. Kirana stores are refill points for walk-ins.' },
-    { icon: 'drop', short: 'Used', title: 'Used at home', text: 'Water runs through the puck by gravity. No electricity, no plumbing, no dosing.' },
-    { icon: 'return', short: 'Returned', title: 'Returned in a sealed bag', text: 'The spent puck is sealed in its return bag and collected on the same visit. Its QR code is scanned.' },
-    { icon: 'box', short: 'Aggregated', title: 'Aggregated at block level', text: 'SHGs bring spent pucks to a block or district aggregation point, where they are dried and shredded.' },
-    { icon: 'flame', short: 'Kiln', title: 'Co-processed in a cement kiln', text: 'Design target ○: the shredded material is co-processed in a cement kiln at more than 1,400 °C ●, where the metals are bound into clinker. No kiln operator has quoted for this yet.' },
+    { short: 'Made', title: 'Made', text: 'The puck is made largely from coconut agricultural waste: shell for the biochar, coir fibre for the lead zone.' },
+    { short: 'Tested', title: 'Water tested first', text: 'A partner NGO runs free water-testing camps and refers households whose water is above the limit.' },
+    { short: 'Delivered', title: 'Sold and swapped at the door', text: 'Women’s self-help groups (SHGs, NRLM) sell the puck and swap it at the door each month. Kirana stores are refill points for walk-ins.' },
+    { short: 'Used', title: 'Used at home', text: 'Water runs through the puck by gravity. No electricity, no plumbing, no dosing.' },
+    { short: 'Returned', title: 'Returned in a sealed bag', text: 'The spent puck is sealed in its return bag and collected on the same visit. Its QR code is scanned.' },
+    { short: 'Aggregated', title: 'Aggregated at block level', text: 'SHGs bring spent pucks to a block or district aggregation point, where they are dried and shredded.' },
+    { short: 'Kiln', title: 'Co-processed in a cement kiln', text: 'The plan is to co-process the shredded material in a cement kiln at more than 1,400 °C ●, where the metals are bound into clinker. We do not have a kiln partner yet.' },
   ],
 };
 
@@ -220,147 +187,82 @@ export const pages = {
   /* ------------------------------------------------------------------ HOME */
   home: {
     title: 'Coir-Shield — arsenic and lead filtration from coconut waste',
-    description: 'Coir-Shield is a low-cost, zero-electricity, gravity-fed household water filter puck made from coconut waste, designed for arsenic and lead in Indo-Gangetic Plain groundwater. Student prototype, not yet certified.',
+    description: 'A low-cost, gravity-fed household water filter puck made from coconut waste, designed for arsenic and lead in Indo-Gangetic Plain groundwater. Student prototype.',
 
-    hero: {
-      eyebrow: '', // optional small line above the headline; empty = hidden
-      // One entry per line of the headline (keep lines short). A leading * highlights that line.
-      title: ['You can’t', 'see it, smell', 'it or taste it.', '*It’s still there.'],
-      sub: 'Arsenic and lead in groundwater give no warning. Coir-Shield is a low-cost, zero-electricity filter puck made from coconut waste, designed to take them out.',
-      primary: { label: 'See how it works', href: 'how-it-works' },
-      secondary: { label: 'Check the evidence', href: 'evidence' },
-      note: 'Student prototype. Not yet certified.',
-      figureAlt: 'Three-dimensional view of the Coir-Shield puck, pulled apart into its three zones: iron guard on top, the arsenic zone in the middle and the lead zone at the bottom, with water dripping down through them.',
-      figureCaption: 'One puck, pulled apart. Watch each metal stop at the zone built to catch it. Pick a zone to see its job.',
-      metalKeyLabel: 'In the animation',
-      metalKey: [
-        { symbol: 'Fe', name: 'iron' },
-        { symbol: 'As', name: 'arsenic' },
-        { symbol: 'Pb', name: 'lead' },
-        { symbol: '', name: 'water' },
-      ],
-      inLabel: 'Raw water in',
-      outLabel: 'Filtered water out',
+    // The pinned 3D scene: hero, three zones (from `zones` above), then the closing beat.
+    stage: {
+      title: ['Clear water', 'can still be', 'poisoned.'], // one entry per line, keep lines short
+      sub: 'Arsenic and lead have no colour, taste or smell. Coir-Shield is a filter puck made from coconut waste, designed to catch both. No electricity, no plumbing.',
+      primary: { label: 'How it works', href: 'how-it-works' },
+      secondary: { label: 'See the evidence', href: 'evidence' },
+      open: 'Look inside',
+      close: 'Close the puck',
+      alt: 'The Coir-Shield puck: a deep green ribbed shell with a perforated lid. It opens to show three layers: brown iron-removal granules on top, black coconut-shell biochar in the middle and golden coconut coir at the bottom.',
+      end: {
+        title: 'One puck. The order is the invention.',
+        text: 'Take the iron out first, or it uses up the arsenic chemistry. Catch lead last, where the coir also mops up any manganese released upstream. The puck is 9 cm ○ across, and water finds its own way through, at a designed 3–4 litres an hour ○.',
+      },
     },
 
     glasses: {
-      eyebrow: 'The problem',
-      title: 'Which glass is above the limit?',
-      text: 'One of these could hold arsenic above the WHO guideline of 10 µg/L ●. Nobody can tell which by looking. Arsenic and lead are invisible, odourless and tasteless, so families cannot tell their water is unsafe.',
+      title: 'Which one would you drink?',
+      text: 'One of these glasses is over the World Health Organization guideline of 10 µg/L ● for arsenic. Take a guess, then test them.',
       alt: 'Illustration of two identical glasses of clear water, labelled A and B. They look exactly the same.',
       labels: ['A', 'B'],
       captions: ['Looks clear', 'Looks clear'],
       results: ['Below the limit', 'Above the limit'],
-      hint: 'Take a guess. Then test them.',
       testButton: 'Test the water',
-      resetButton: 'Look again',
-      revealText: 'Glass B was above the limit. Nothing about how it looked gave it away. That is why Coir-Shield starts with a free test of each household’s own water.',
-      note: 'Illustration, not a real test result.',
+      resetButton: 'Start again',
+      revealText: 'It was B. Nothing about it gave it away, which is why we begin with a free test of each household’s own water.',
+      note: 'An illustration, not a real test result.',
     },
 
     problem: {
-      title: 'How big is it?',
       big: {
         value: '46.5% ●',
-        text: 'of 4,780 ● tubewells surveyed across Ballia, Varanasi and Ghazipur exceeded 10 µg/L ● arsenic, and 10% ● exceeded 300 µg/L ●.',
-        source: '[[Chakraborti et al., Sci. Total Environ. 2006, doi:10.1016/j.scitotenv.2006.06.015|https://doi.org/10.1016/j.scitotenv.2006.06.015]]',
+        text: 'of 4,780 ● tubewells surveyed across Ballia, Varanasi and Ghazipur were over 10 µg/L ● for arsenic. One in ten was over 300 µg/L ●.',
+        source: '[[Chakraborti et al., Sci. Total Environ. 2006|https://doi.org/10.1016/j.scitotenv.2006.06.015]]',
       },
-      // Dot grid beside the big number. over / severe are percentages used for drawing only.
+      // over / severe are percentages used for drawing only.
       grid: {
         over: 46.5,
         severe: 10,
-        alt: 'A grid of one hundred dots, one for each hundredth of the tubewells surveyed. Just under half are lit amber for above the arsenic guideline, and a tenth of all dots are red for above the much higher level.',
-        caption: 'Each dot stands for one in a hundred tubewells surveyed.',
+        alt: 'A grid of one hundred dots, one for each hundredth of the tubewells surveyed. Just under half are filled in for above the arsenic guideline, and a tenth of all dots are darkest for above the much higher level.',
         key: [
-          { cls: 'severe', label: 'Above 300 µg/L ●' },
-          { cls: 'over', label: 'Above 10 µg/L ●' },
-          { cls: 'ok', label: 'At or below 10 µg/L ●' },
+          { cls: 'severe', label: 'Over 300 µg/L ●' },
+          { cls: 'over', label: 'Over 10 µg/L ●' },
+          { cls: 'ok', label: '10 µg/L ● or less' },
         ],
       },
-      paras: [
-        'Across the Indo-Gangetic Plain (IGP), many households drink groundwater from handpumps and borewells. Both metals are toxic when people drink them over years. The WHO guideline for each is 10 µg/L ●, and both values are designated provisional.',
-        'Most filters that deal with these metals need electricity, plumbing or costly replacement parts. Households that depend on a handpump often have none of those.',
-      ],
       facts: [
-        {
-          label: 'India (arsenic)',
-          value: 'Reported above the permissible limit in isolated pockets of 230 ● districts across 25 ● states and UTs.',
-          source: '[[Ministry of Jal Shakti, Rajya Sabha Starred Q. 136, 9 Dec 2024|https://rsdebate.nic.in/bitstream/123456789/751713/1/PQ_266_09122024_S136_p1_p5.pdf]]',
-        },
-        {
-          label: 'Uttar Pradesh (arsenic)',
-          value: 'In Uttar Pradesh alone, 29 ● districts.',
-          source: '[[CGWB Annual Ground Water Quality Report 2024, via Toxics Link|https://toxicslink.org/?p=9236]]',
-        },
-        {
-          label: 'Ballia (arsenic)',
-          value: 'A 2024 study of 195 ● samples from nine Ballia blocks found 32% ● above the WHO limit.',
-          source: '[[Environmental Sustainability, doi:10.1007/s42398-024-00303-1|https://doi.org/10.1007/s42398-024-00303-1]]',
-        },
-        {
-          label: 'Lead (national context only)',
-          value: 'Found in groundwater in parts of 92 ● districts in 14 ● states.',
-          source: '[[Lok Sabha Starred Q. 407, 31 Mar 2022|https://eparlib.nic.in/bitstream/123456789/979283/1/AU4827.pdf]]',
-          note: 'Lead levels in the pilot block will be measured at our testing camps. ○',
-        },
+        { label: 'India', value: 'Arsenic above the permissible limit reported in pockets of 230 ● districts across 25 ● states and UTs.', source: '[[Ministry of Jal Shakti, Rajya Sabha Q. 136, 2024|https://rsdebate.nic.in/bitstream/123456789/751713/1/PQ_266_09122024_S136_p1_p5.pdf]]' },
+        { label: 'Uttar Pradesh', value: '29 ● districts affected in this one state.', source: '[[CGWB 2024, via Toxics Link|https://toxicslink.org/?p=9236]]' },
+        { label: 'Ballia', value: '32% ● of 195 ● samples from nine blocks were above the WHO limit in a 2024 study.', source: '[[Environmental Sustainability, 2024|https://doi.org/10.1007/s42398-024-00303-1]]' },
+        { label: 'Lead, nationally', value: 'Found in groundwater in parts of 92 ● districts in 14 ● states. We will measure lead in the pilot block at our testing camps.', source: '[[Lok Sabha Q. 407, 2022|https://eparlib.nic.in/bitstream/123456789/979283/1/AU4827.pdf]]' },
       ],
     },
 
-    solution: {
-      eyebrow: 'The solution',
-      title: 'One puck. Three zones. No electricity.',
-      lead: 'Water drips through the puck under its own weight. Scroll to follow it down. The order of the zones is the innovation, not any single reaction.',
-      cta: { label: 'Open the full model', href: 'how-it-works' },
-    },
-
-    positioning: {
-      title: 'What it is for, and what it is not',
-      text: 'Coir-Shield targets the chemical layer (arsenic and lead). It is designed to run alongside boiling or other microbial treatment, not replace it.',
-    },
-
-    snapshot: {
-      eyebrow: 'Where we stand',
-      title: 'What we have measured, and what we are still aiming for',
-      lead: 'We label every number. Most of what you see here is a target we still have to earn.',
-      cardTitle: 'Evidence snapshot',
-      cardStatus: 'Prototype stage',
-      stats: [
-        { value: '1.3 mmol/g ▲', label: 'Carboxylate sites on our citrate-coir. Literature benchmark: 1.0–1.2 mmol/g ● (Hoang et al. 2021).', validatedOnly: true },
-        { value: '~450 L ○', label: 'Design target per puck, to 10 µg/L ● at 50 µg/L ○ arsenic influent. To be measured.' },
-        { value: '30 days ○', label: 'Maximum replacement interval. Column breakthrough testing will set the real interval.' },
-        { value: '₹99 ○', label: 'Target monthly price for a puck when the old one is returned.' },
+    journey: {
+      title: 'It starts with a test, and it ends with the puck coming back.',
+      steps: [
+        { title: 'Test', text: 'A partner NGO tests handpump water for free and refers homes above the limit.' },
+        { title: 'Swap', text: 'A woman from the local self-help group brings a new puck to the door each month.' },
+        { title: 'Return', text: 'She takes the used one away in a sealed bag, so the metals leave the village.' },
       ],
-      cta: { label: 'See all the evidence', href: 'evidence' },
+      cta: { label: 'How you would use it', href: 'customers' },
     },
 
-    impact: {
-      eyebrow: 'Intended impact',
-      title: 'What we want Coir-Shield to change',
-      lead: 'These are intentions, not results. We will only claim impact once the tests on our Evidence page are done.',
-      items: [
-        { icon: 'drop', title: 'Lower exposure at home', text: 'Cut the arsenic and lead that households take in through drinking and cooking water, at the point where they collect it.' },
-        { icon: 'users', title: 'Income for rural women', text: 'Self-help group members sell, deliver and collect the pucks, and earn on each one.' },
-        { icon: 'leaf', title: 'Waste becomes the filter', text: 'Coconut shell and coir, both agricultural waste, are the main raw materials. The filter draws no grid power.' },
-        { icon: 'return', title: 'Captured metals do not go back to the village', text: 'Spent pucks are collected in sealed bags and sent for kiln co-processing instead of being thrown away locally.' },
-      ],
-      goals: [
-        'Pilot: 300 ○ households in one arsenic-hotspot block, found through NGO testing camps and served by an SHG federation.',
-        'Break-even for a district operation: [TBD: households needed, once fixed costs are itemised].',
-      ],
-    },
+    honest: 'It is built for arsenic and lead, and only those. Keep boiling or treating your water for germs.',
 
-    // Closing band. The two buttons are the main routes; `more` links cover the remaining pages.
     cta: {
-      title: 'Don’t take our word for it.',
-      text: 'Every number on this site is tagged as measured, cited or targeted. Start with the model, then check the evidence.',
-      primary: { label: 'How it works', href: 'how-it-works' },
-      secondary: { label: 'See the evidence', href: 'evidence' },
-      moreLabel: 'Also on this site',
-      more: [
-        { label: 'For Customers', href: 'customers' },
-        { label: 'Business & Impact', href: 'business' },
-        { label: 'Team', href: 'team' },
-        { label: 'Partner With Us', href: 'partners' },
+      title: 'Go deeper',
+      links: [
+        { label: 'How it works', note: 'The filter, the puck and the chemistry', href: 'how-it-works' },
+        { label: 'Using it', note: 'Guides for homes, sellers and shops', href: 'customers' },
+        { label: 'Evidence', note: 'What we have measured and what we test next', href: 'evidence' },
+        { label: 'Business', note: 'Prices, costs and competition', href: 'business' },
+        { label: 'Team', note: 'Four students in Jaipur', href: 'team' },
+        { label: 'Partner with us', note: 'For NGOs in affected districts', href: 'partners' },
       ],
     },
   },
@@ -371,30 +273,28 @@ export const pages = {
     description: 'The Coir-Shield model: the two-chamber gravity filter, a cross-section of the three-zone puck, the chemistry of each zone, the life of one puck, and what we deliberately do not target.',
 
     hero: {
-      eyebrow: 'The model',
       title: 'How Coir-Shield works',
       lead: 'Pour borewell or handpump water into the upper chamber. Gravity pulls it down through the three zones of the puck. Draw treated water from the tap in the lower chamber. No electricity, no plumbing, no dosing.',
     },
 
     device: {
-      eyebrow: 'The filter',
       title: 'A two-chamber gravity filter',
       lead: 'The puck twists into a bayonet collar between the two chambers, so all the water has to pass through it.',
       alt: 'Cross-section of the Coir-Shield filter. A lid covers an upper chamber that holds raw water, with a splash plate under the lid. The puck sits in a bayonet collar with a gasket between the upper and lower chambers, above a perforated support plate. Treated water collects in the lower chamber and is drawn from a tap.',
       labels: { raw: 'Raw water', treated: 'Treated water', puck: 'Puck' },
       partsTitle: 'Parts of the filter',
       parts: [
-        { key: 'A', name: 'Upper chamber', text: 'Holds the raw water. Food-grade HDPE, ~5–10 L ○.' },
-        { key: 'B', name: 'Splash plate', text: 'Aerates the water as it is poured in ○.' },
-        { key: 'C', name: 'Bayonet collar and silicone gasket', text: 'Seals the puck in place so 100% ○ of the flow goes through it.' },
-        { key: 'D', name: 'Perforated support plate', text: 'Holds the puck up and lets treated water drip through ○.' },
-        { key: 'E', name: 'Lower chamber and tap', text: 'Stores treated water until you draw it ○.' },
-        { key: 'F', name: 'Lid', text: 'Keeps dust and insects out ○.' },
+        { key: 'A', name: 'Upper chamber', text: 'Holds the raw water. Food-grade HDPE, about 5–10 L ○.' },
+        { key: 'B', name: 'Splash plate', text: 'Aerates the water as it is poured in.' },
+        { key: 'C', name: 'Bayonet collar and silicone gasket', text: 'Seals the puck in place so all of the flow goes through it.' },
+        { key: 'D', name: 'Perforated support plate', text: 'Holds the puck up and lets treated water drip through.' },
+        { key: 'E', name: 'Lower chamber and tap', text: 'Stores treated water until you draw it.' },
+        { key: 'F', name: 'Lid', text: 'Keeps dust and insects out.' },
       ],
       facts: [
-        { label: 'Puck size', value: 'Ø 9.0 cm × ~5.5 cm ○, replaceable' },
-        { label: 'Flow', value: '~3–4 L/h ○ by gravity' },
-        { label: 'Daily use', value: '~15 L/day ○ of drinking and cooking water, when the upper chamber is refilled twice a day' },
+        { label: 'Puck size', value: '9.0 cm across, about 5.5 cm ○ tall' },
+        { label: 'Flow', value: 'Designed for 3–4 L an hour ○' },
+        { label: 'Daily use', value: 'About 15 L ○, from two fills of the upper chamber' },
       ],
     },
 
@@ -406,21 +306,21 @@ export const pages = {
         text: 'Iron is removed first so it cannot use up the arsenic chemistry. Arsenic is oxidised and captured on one surface. Lead is captured last, where the coir also mops up any manganese released upstream. The order of the zones is the innovation, not any single reaction.',
       },
       window: {
-        title: 'Operating window',
+        title: 'Working pH',
         value: 'pH 6.5–8.0 ○',
         text: 'This is a design decision, not a literature optimum. It is bounded by the Indian drinking-water standard BIS IS 10500:2012 and by arsenate adsorption chemistry (Dixit & Hering 2003; Jang et al. 2006).',
       },
       capacity: {
-        title: 'Design target',
+        title: 'Designed capacity',
         value: '~450 L ○',
-        text: '~450 L per puck ○ to 10 µg/L ● at 50 µg/L ○ arsenic influent; to be measured. 30 days ○ is the maximum; column breakthrough testing will set the real interval. One service-life model suggested arsenic capacity could run out in ~9 days ○ under its default inputs.',
+        text: 'The puck is designed to treat about 450 L ○ of water carrying 50 µg/L ○ of arsenic before the outlet reaches 10 µg/L ●. Thirty days is the longest we would leave one in. Column tests will set the real interval, and one model suggests it could be as short as 9 days ○.',
       },
       influent: {
-        title: 'Test water',
-        text: 'Planned influent for column tests ○. A design decision, based on Ballia data and the NSF/ANSI 53 challenge tiers.',
+        title: 'The water we will test with',
+        text: 'Chosen from Ballia data and the NSF/ANSI 53 challenge tiers.',
         rows: [
           { label: 'Arsenic, standard tier', value: '50 µg/L ○' },
-          { label: 'Arsenic, high tier', value: '300 µg/L ○ (~10% ● of Ballia tubewells exceed it). The ~450 L ○ target does not apply here. Capacity target at this tier: [TBD: litres to 10 µg/L at 300 µg/L influent]' },
+          { label: 'Arsenic, high tier', value: '300 µg/L ○. About 10% ● of tubewells in the regional survey exceed it, and the 450 L ○ design figure does not apply here.' },
           { label: 'Lead', value: '150 µg/L ○' },
           { label: 'Calcium', value: '70 mg/L ● (Ballia median, NIH Roorkee study)' },
           { label: 'Iron (Fe²⁺)', value: '5 mg/L ○, as in test V6' },
@@ -438,26 +338,23 @@ export const pages = {
     },
 
     monitoring: {
-      eyebrow: 'Optional',
       title: 'An optional monitoring layer',
       lead: 'If the electronics fail, the puck still works. Sensors can only shorten the replacement cycle, never extend it.',
       items: [
-        { icon: 'gauge', title: 'Two level sensors', text: 'Track how much water has flowed through the puck.' },
-        { icon: 'target', title: 'One hardness sensor', text: 'An early warning: calcium breaks through the coir zone before lead does. It is a breakthrough proxy only. It never tells a household that its water is unsafe.' },
-        { icon: 'box', title: 'ESP32 and a household app', text: 'A small controller sends readings to an app, which may ask for an earlier puck change.' },
-        { icon: 'alert', title: 'What the sensors do not do', text: 'The sensors do not measure arsenic or lead.' },
+        { title: 'Two level sensors', text: 'Track how much water has flowed through the puck.' },
+        { title: 'One hardness sensor', text: 'An early warning: calcium breaks through the coir zone before lead does. It is a breakthrough proxy only. It never tells a household that its water is unsafe.' },
+        { title: 'ESP32 and a household app', text: 'A small controller sends readings to an app, which may ask for an earlier puck change.' },
+        { title: 'What the sensors do not do', text: 'The sensors do not measure arsenic or lead.' },
       ],
     },
 
     lifecycle: {
-      eyebrow: 'The full journey',
       title: 'From coconut waste to the kiln',
       lead: 'A filter that traps toxic metals has to be taken back. Every puck is tracked from the day it is issued to the day it is returned.',
     },
 
     scope: {
-      eyebrow: 'Honest scope',
-      title: 'What we deliberately don’t target, and why',
+      title: 'What it doesn’t do, and why',
       lead: 'Coir-Shield targets arsenic and lead only. Saying no to the rest is part of the design.',
       items: [
         { name: 'Chromium (Cr)', reason: 'The hazardous form, chromate Cr(VI), is anionic and repelled by the coir’s negative sites. Worse, the manganese oxide in Zone 1 can oxidise Cr(III) to carcinogenic Cr(VI). So chromium is out of scope, and target districts should have low chromium.' },
@@ -466,7 +363,7 @@ export const pages = {
         { name: 'Fluoride', reason: 'Dropped; it would need an aluminium-oxide stage.' },
         { name: 'Microbes', reason: 'Not claimed. Silver only stops biofilm inside the puck; Coir-Shield is not a disinfection device.' },
         { name: 'Iron', reason: 'Removed to protect the arsenic zone, but not claimed as a health benefit.' },
-        { name: 'Hardness (calcium)', reason: 'Not a target. Hardness has no WHO health-based guideline. In the optional sensor kit it is used only as an early-warning signal.' },
+        { name: 'Hardness (calcium)', reason: 'Left alone. Hardness has no WHO health-based guideline. In the optional sensor kit it is used only as an early-warning signal.' },
         { name: 'Arsenic on the coir', reason: 'The coir zone is for lead. Arsenic is handled by the biochar in Zone 1.' },
       ],
     },
@@ -478,10 +375,9 @@ export const pages = {
     description: 'How households, self-help group sellers and kirana refill points would use Coir-Shield: water testing, setup, daily use, monthly swap, returns and prices. Prototype, not yet on sale.',
 
     hero: {
-      eyebrow: 'For customers',
       title: 'How you would use Coir-Shield',
       lead: 'Pick your guide. Each one is a few short steps.',
-      notice: 'Coir-Shield is a prototype. It is not on sale yet and is not yet certified. Everything on this page is planned ○: it shows how the service is designed to work.',
+      notice: 'Coir-Shield is not on sale yet. This is how the service is planned to work.',
     },
 
     tabsLabel: 'Choose your guide',
@@ -492,14 +388,14 @@ export const pages = {
         title: 'For households',
         intro: 'No power. No plumbing. It starts with a free test of your own water.',
         steps: [
-          { icon: 'flask', title: 'Get your water tested', text: 'A partner NGO tests your handpump water for free. If it is above the safe limit, you are offered Coir-Shield.' },
-          { icon: 'fit', title: 'Set it up', text: 'Twist the puck into the collar (under a minute, no tools). Before first use, pour two full upper chambers (~5 L ○) through and throw that water away. This washes out the first-flush silver, tannins and fine particles.' },
-          { icon: 'drop', title: 'Use it every day', text: 'Fill the top chamber twice a day. Drink from the tap. Keep boiling or treating your water for germs as you do now.' },
-          { icon: 'calendar', title: 'Change the puck on time', text: 'Replace every 30 days ○ at most. Your SHG didi brings the new puck to your door on the date printed on your swap card. If you use the optional sensor kit, the app may ask you to replace it sooner, never later.' },
-          { icon: 'return', title: 'Hand back the old puck', text: 'Seal the old puck in the return bag. The SHG collector takes it on the same visit; the QR code is scanned.' },
+          { title: 'Get your water tested', text: 'A partner NGO tests your handpump water for free. If it is above the safe limit, you are offered Coir-Shield.' },
+          { title: 'Set it up', text: 'Twist the puck into the collar (under a minute, no tools). Before first use, pour two full upper chambers (about 5 L ○) through and throw that water away. This washes out the first-flush silver, tannins and fine particles.' },
+          { title: 'Use it every day', text: 'Fill the top chamber twice a day. Drink from the tap. Keep boiling or treating your water for germs as you do now.' },
+          { title: 'Change the puck on time', text: 'Replace every 30 days ○ at most. Your SHG didi brings the new puck to your door on the date printed on your swap card. If you use the optional sensor kit, the app may ask you to replace it sooner, never later.' },
+          { title: 'Hand back the old puck', text: 'Seal the old puck in the return bag. The SHG collector takes it on the same visit; the QR code is scanned.' },
         ],
         pricesTitle: 'Planned prices',
-        pricesNote: 'Target prices ○, to be confirmed after final costing.',
+        pricesNote: 'We will confirm these after final costing.',
         prices: [
           { title: 'Filter unit', price: 'Free', note: 'For NGO-referred households in the pilot (CSR-funded).' },
           { title: 'First puck', price: '₹99 ○', note: 'Paid once, when you start.' },
@@ -508,7 +404,7 @@ export const pages = {
         ],
         notesTitle: 'Good to know',
         notes: [
-          '**Planned guarantee ○** (only once laboratory and column tests exist): free re-test of your filtered water near the end of your first month. If a puck within its replacement date fails to bring arsenic below the limit, that month’s ₹99 ○ is refunded.',
+          '**Planned guarantee** (only once laboratory and column tests exist): free re-test of your filtered water near the end of your first month. If a puck within its replacement date fails to bring arsenic below the limit, that month’s ₹99 ○ is refunded.',
           'Storage: keep new pucks sealed in their pouch, dry and out of direct sun.',
           'Shelf life: being tested.',
           'Do not throw a used puck away or burn it. It holds the metals it has trapped. Always return it in the sealed bag.',
@@ -521,11 +417,11 @@ export const pages = {
         title: 'For self-help group sellers',
         intro: 'Sell, deliver and collect. You earn on every puck and every return.',
         steps: [
-          { icon: 'users', title: 'Meet referred households', text: 'The partner NGO passes on households whose water tested above the limit.' },
-          { icon: 'home', title: 'Sell and deliver at the door', text: 'Bring the puck to the household, collect payment, and scan the QR code when you issue it.' },
-          { icon: 'calendar', title: 'Swap every month', text: 'Return on the date printed on the swap card with a new puck.' },
-          { icon: 'return', title: 'Collect the spent puck', text: 'Take the old puck in its sealed return bag on the same visit and scan its QR code. Do not open spent pucks.' },
-          { icon: 'box', title: 'Bring pucks to the aggregation point', text: 'Spent pucks are collected at the monthly doorstep swap and taken to the block aggregation point once a month. ○' },
+          { title: 'Meet referred households', text: 'The partner NGO passes on households whose water tested above the limit.' },
+          { title: 'Sell and deliver at the door', text: 'Bring the puck to the household, collect payment, and scan the QR code when you issue it.' },
+          { title: 'Swap every month', text: 'Return on the date printed on the swap card with a new puck.' },
+          { title: 'Collect the spent puck', text: 'Take the old puck in its sealed return bag on the same visit and scan its QR code. Do not open spent pucks.' },
+          { title: 'Bring pucks to the aggregation point', text: 'Spent pucks are collected at the monthly doorstep swap and taken to the block aggregation point once a month.' },
         ],
         earnTitle: 'What you earn',
         earn: [
@@ -544,10 +440,10 @@ export const pages = {
         title: 'For kirana refill points',
         intro: 'A small shelf of refills for customers who walk in.',
         steps: [
-          { icon: 'box', title: 'Hold a small stock', text: 'Keep a case of 12 ○ sealed pucks for walk-in refills. Store them dry and out of direct sun.' },
-          { icon: 'shop', title: 'Sell refills', text: 'Sell a sealed puck to a customer who needs one between doorstep visits.' },
-          { icon: 'return', title: 'Keep the return bin', text: 'Keep a sealed, labelled return bin. Write one register line for each returned puck. Do not open spent pucks.' },
-          { icon: 'users', title: 'Hand over to the SHG', text: 'The SHG collector takes the bin’s contents to the aggregation point.' },
+          { title: 'Hold a small stock', text: 'Keep a case of 12 ○ sealed pucks for walk-in refills. Store them dry and out of direct sun.' },
+          { title: 'Sell refills', text: 'Sell a sealed puck to a customer who needs one between doorstep visits.' },
+          { title: 'Keep the return bin', text: 'Keep a sealed, labelled return bin. Write one register line for each returned puck. Do not open spent pucks.' },
+          { title: 'Hand over to the SHG', text: 'The SHG collector takes the bin’s contents to the aggregation point.' },
         ],
         earnTitle: 'What you earn',
         earn: [{ title: 'Refill-point margin', price: '₹14.85 ○', note: '15% ○ of MRP on each ₹99 ○ puck, the same as SHG sellers.', good: true }],
@@ -565,16 +461,14 @@ export const pages = {
   /* --------------------------------------------------------------- EVIDENCE */
   evidence: {
     title: 'Evidence — Coir-Shield',
-    description: 'Coir-Shield evidence base: provenance legend, what is measured so far, the validation plan, what decides the replacement interval, and WHO and BIS regulatory anchors. Prototype, not yet certified.',
+    description: 'Coir-Shield evidence base: what is measured so far, the validation plan, what decides the replacement interval, and WHO and BIS regulatory anchors. Prototype, not yet certified.',
 
     hero: {
-      eyebrow: 'Evidence',
-      title: 'What we know, what we cite, what we still owe',
-      lead: 'We would rather show an honest to-do list than a page of numbers we cannot defend.',
+      title: 'What we have measured, and what comes next',
+      lead: 'One result from our own bench so far. After it, the tests that decide whether the puck works, and the limits we hold ourselves to.',
     },
 
     validated: {
-      eyebrow: 'Validated result',
       title: 'Binding sites on our citrate-coir',
       paras: [
         'Zone 2 depends on carboxylate groups: they are the sites that hold lead. We measured how many there are per gram of our citrate-coir.',
@@ -588,81 +482,61 @@ export const pages = {
       limitsTitle: 'What this result does not show',
       limits: 'Site density is a capacity indicator. It does not tell us how many litres a puck treats before lead breaks through. That needs the column tests listed below.',
     },
-    // Shown instead of the block above when site.showValidatedResult is false.
-    noValidated: {
-      eyebrow: 'Validated results',
-      title: 'No validated results published yet',
-      text: 'We publish a ▲ result only when it has been replicated and its spread is known. Until then, everything on this page is a literature value ● or a target ○.',
-    },
-
     interval: {
-      eyebrow: 'Replacement interval',
-      title: 'Monthly replacement is not yet proven',
+      title: 'How long will a puck last?',
       paras: [
-        '~450 L per puck ○ to 10 µg/L ● at 50 µg/L ○ arsenic influent; to be measured. The target comes from 15 L/day × 30 days ○ of household use.',
-        '30 days ○ is the maximum; column breakthrough testing will set the real interval.',
-        'One service-life model suggested arsenic capacity could run out in ~9 days ○ under its default inputs. We show that number because it is the one that could change the product most.',
+        'We designed for about 450 L ○: 15 L a day for 30 days ○, with 50 µg/L ○ of arsenic going in and no more than 10 µg/L ● coming out.',
+        'Thirty days is the longest we would leave a puck in. Column tests will set the real interval.',
+        'One service-life model suggested arsenic capacity could run out in about 9 days ○ under its default inputs. We show that number because it is the one that could change the product most.',
       ],
     },
 
     bench: {
-      eyebrow: 'Test bench',
       title: 'How we test',
       lead: 'Performance will be reported as bed volumes or litres to breakthrough at a stated influent concentration. We do not report a bare removal percentage.',
       items: [
-        { icon: 'gauge', title: 'Dissolved oxygen (DO) sensor', text: 'Tracks oxygen in the test water. Oxygen affects how iron and arsenic behave, so we log it during runs.' },
-        { icon: 'gauge', title: 'Oxidation-reduction potential (ORP) sensor', text: 'Shows whether the water is reducing or oxidising. IGP aquifers are reducing, which is why As(III) dominates there.' },
-        { icon: 'flask', title: 'Silver nanoparticle check', text: 'Quality check by spectrophotometer: a surface plasmon resonance peak at 400–420 nm ●.' },
-        { icon: 'shield', title: 'Independent laboratory', text: 'Not yet tested by an independent lab. To be tested at a NABL-accredited laboratory before any field pilot: arsenic by IS 3025 (Part 37), lead by IS 3025 (Part 47). Lab and date to be confirmed. ○' },
+        { title: 'Dissolved oxygen (DO) sensor', text: 'Tracks oxygen in the test water. Oxygen affects how iron and arsenic behave, so we log it during runs.' },
+        { title: 'Oxidation-reduction potential (ORP) sensor', text: 'Shows whether the water is reducing or oxidising. IGP aquifers are reducing, which is why As(III) dominates there.' },
+        { title: 'Silver nanoparticle check', text: 'Quality check by spectrophotometer: a surface plasmon resonance peak at 400–420 nm ●.' },
+        { title: 'Independent laboratory', text: 'Not yet tested by an independent lab. To be tested at a NABL-accredited laboratory before any field pilot: arsenic by IS 3025 (Part 37), lead by IS 3025 (Part 47). ' },
       ],
     },
 
     plan: {
-      eyebrow: 'Validation plan',
-      title: 'What we still have to prove',
+      title: 'What we test next',
       lead: 'Bench tests first, then columns, then an independent laboratory, then the field.',
-      columns: ['Test', 'Method or question', 'Limit or pass mark', 'Status'],
-      // The first row's status switches with site.showValidatedResult (see v1Done / v1Planned).
-      v1Done: 'Measured: 1.3 mmol/g ▲',
-      v1Planned: 'Planned ○',
+      columns: ['Test', 'How', 'Pass mark'],
       rows: [
-        ['V1 · Carboxyl density', 'NaOH back-titration', 'Benchmark 1.0–1.2 mmol/g ● (Hoang et al. 2021)', '@V1'],
-        ['V2 · Oxidant capacity', 'Iodometric titration of Zone 1', 'To be set before the run', 'Planned ○'],
-        ['V3 · Anion capture', 'Phosphate as an arsenate stand-in, molybdenum blue read at 880 nm ●', 'Fe–Mn-loaded biochar must remove more phosphate than unloaded biochar at the same spike, with triplicate means ± SD not overlapping. The spike and acceptance threshold are fixed before the run. ○', 'Planned ○'],
-        ['V4 · Lead uptake', 'Raw coir against treated coir against esterified coir', 'To be set before the run', 'Planned ○'],
-        ['V5 · Silver release', 'Silver in the treated water', 'Below 0.1 mg/L ●', 'Planned ○'],
-        ['V6 · Manganese release', 'With and without Zone 0, which targets ~98% ○ iron removal', 'Below 0.08 mg/L ● (WHO)', 'Planned ○'],
-        ['V7 · Flow decline', 'Flow rate as the puck ages', 'Design flow ~3–4 L/h ○', 'Planned ○'],
-        ['“What we add” panel', 'Everything the puck could add to the water', 'To be set before the run', 'Planned ○'],
-        ['Container blank', 'The same test with no puck, to rule out the housing', 'No change from blank', 'Planned ○'],
-        ['Column breakthrough', 'Litres treated before the outlet reaches 10 µg/L ●, across pH 6.5–8.0 ○', '~450 L ○ at 50 µg/L ○ arsenic influent. At 300 µg/L ○: [TBD: capacity target]', 'Planned ○'],
-        ['Ester stability', 'Do the binding sites last for 30 days ○ in water', 'To be set before the run', 'Planned ○'],
-        ['TCLP leaching', 'Do spent pucks hold on to their metals', 'To be set before the run', 'Planned ○'],
-        ['Independent lab verification', 'To be tested at a NABL-accredited laboratory: arsenic by IS 3025 (Part 37), lead by IS 3025 (Part 47).', 'Lab and date to be confirmed. ○', 'Planned before any field pilot'],
-        ['NGO field pilot', 'Real households, real water', 'In discussion: partner NGO and SHG federation (to be named).', 'Planned ○'],
+        ['V1 · Carboxyl density', 'NaOH back-titration', 'Done: 1.3 mmol/g ▲ against a benchmark of 1.0–1.2 mmol/g ●'],
+        ['V2 · Oxidant capacity', 'Iodometric titration of Zone 1', 'Set before the run'],
+        ['V3 · Anion capture', 'Phosphate as an arsenate stand-in, molybdenum blue read at 880 nm ●', 'Fe–Mn-loaded biochar must remove more phosphate than unloaded biochar at the same spike, with triplicate means ± SD not overlapping. The spike and acceptance threshold are fixed before the run.'],
+        ['V4 · Lead uptake', 'Raw coir against treated coir against esterified coir', 'Set before the run'],
+        ['V5 · Silver release', 'Silver in the treated water', 'Below 0.1 mg/L ●'],
+        ['V6 · Manganese release', 'With and without Zone 0, which is designed to take out about 98% ○ of the iron', 'Below 0.08 mg/L ● (WHO)'],
+        ['V7 · Flow decline', 'Flow rate as the puck ages', 'Stays near the designed 3–4 L an hour ○'],
+        ['“What we add” panel', 'Everything the puck could add to the water', 'Set before the run'],
+        ['Container blank', 'The same test with no puck, to rule out the housing', 'No change from blank'],
+        ['Column breakthrough', 'Litres treated before the outlet reaches 10 µg/L ●, across pH 6.5–8.0 ○', 'About 450 L ○ with 50 µg/L ○ of arsenic going in. A second run uses 300 µg/L ○.'],
+        ['Ester stability', 'Do the binding sites last for 30 days ○ in water', 'Set before the run'],
+        ['TCLP leaching', 'Do spent pucks hold on to their metals', 'Set before the run'],
+        ['Independent lab verification', 'To be tested at a NABL-accredited laboratory: arsenic by IS 3025 (Part 37), lead by IS 3025 (Part 47).', 'Before any field pilot'],
+        ['NGO field pilot', 'Real households, real water', 'After the laboratory results'],
       ],
     },
 
-    chartsBlock: {
-      eyebrow: 'Charts',
-      title: 'Data, wired to one file',
-      lead: 'These charts read from the same data file as the rest of the site. When a result is not in yet, the chart says so.',
-    },
-
     regulatory: {
-      eyebrow: 'Regulatory anchors',
       title: 'The limits we work to',
       lead: 'We design against two documents: the WHO Guidelines for Drinking-water Quality (GDWQ), 4th edition, with its 2021 manganese addendum, and the Indian standard BIS IS 10500:2012.',
       columns: ['Parameter', 'WHO GDWQ', 'IS 10500:2012 acceptable limit', 'IS 10500:2012 table', 'Role in Coir-Shield'],
       rows: [
-        ['Arsenic', '10 µg/L ● (provisional)', '0.01 mg/L ●', 'Table 3 (toxic)', 'Target contaminant'],
-        ['Lead', '10 µg/L ● (provisional)', '0.01 mg/L ●, no relaxation', 'Table 3 (toxic)', 'Target contaminant'],
+        ['Arsenic', '10 µg/L ● (provisional)', '0.01 mg/L ●', 'Table 3 (toxic)', 'Captured by the puck'],
+        ['Lead', '10 µg/L ● (provisional)', '0.01 mg/L ●, no relaxation', 'Table 3 (toxic)', 'Captured by the puck'],
         ['Manganese', '0.08 mg/L ● (2021)', '0.1 mg/L ● (permissible 0.3 mg/L ●)', 'Table 2 (undesirable)', 'Must not be released from Zone 1'],
         ['Silver', 'No guideline value. WHO notes that up to about 0.1 mg/L ● could be tolerated without risk to health', '0.1 mg/L ●, no relaxation', 'Table 2 (undesirable)', 'Must not be released from Zone 2'],
-        ['Hardness', 'No health-based guideline', 'Not a Coir-Shield parameter', 'Not applicable', 'Not a target'],
+        ['Hardness', 'No health-based guideline', 'Not a Coir-Shield parameter', 'Not applicable', 'Left alone'],
       ],
       framing: 'The two contaminants Coir-Shield targets, arsenic and lead, are in IS 10500’s toxic table (Table 3). Iron, which Zone 0 removes only to protect the arsenic zone, is in the “undesirable in excess” table (Table 2), as are silver and manganese, which the puck could add and must keep below their limits.',
-      note: 'Compliance with these limits has not been demonstrated yet. They are the yardsticks for the tests above.',
+      note: 'These are the yardsticks for the tests above. We have not yet shown that the puck meets them.',
       source: 'Sources: [[BIS IS 10500:2012|https://consumerhelpline.gov.in/public/assets/docs/bis/IS10500-2012.pdf]] · [[WHO silver fact sheet, 2022|https://cdn.who.int/media/docs/default-source/wash-documents/water-safety-and-quality/chemical-fact-sheets-2022/silver-fact-sheet-2022.pdf]]',
     },
   },
@@ -670,108 +544,87 @@ export const pages = {
   /* --------------------------------------------------------------- BUSINESS */
   business: {
     title: 'Business & Impact — Coir-Shield',
-    description: 'The Coir-Shield business model: NGO testing camps, self-help group doorstep swaps, kirana refill points, target prices, unit economics, end-of-life plan and competition.',
+    description: 'The Coir-Shield business model: NGO testing camps, self-help group doorstep swaps, kirana refill points, planned prices, unit economics, end-of-life plan and competition.',
 
     hero: {
-      eyebrow: 'Business & impact',
       title: 'Test first. Then earn the sale.',
       lead: 'We expect trust to be the main barrier, because nobody can see arsenic or lead. So the model starts with a free test of the household’s own water, and puts a neighbour, not an advert, at the door.',
     },
 
     market: {
-      eyebrow: 'Market',
       title: 'Who it is for',
       paras: [
         'Our first market is households in the Indo-Gangetic Plain that drink groundwater and face arsenic or lead exposure.',
         'They need something that works without electricity, costs little each month, and comes from someone they already trust.',
       ],
       facts: [
-        { label: 'Total market (being re-verified)', value: '~35.4M ○ households' },
-        { label: 'Serviceable market (being re-verified)', value: '~12M ○ households' },
-        { label: 'Obtainable market (being re-verified)', value: '~360,000 ○ households' },
+        { label: 'Everyone we could serve', value: 'About 35.4M ○ households' },
+        { label: 'Within reach of the model', value: 'About 12M ○ households' },
+        { label: 'First goal', value: 'About 360,000 ○ households' },
         { label: 'Pilot location', value: 'An arsenic-hotspot block such as Ballia, UP, reached through an existing SHG federation and a partner NGO already testing water there.' },
-        { label: 'Partners', value: 'In discussion: partner NGO and SHG federation (to be named).' },
       ],
     },
 
     research: {
-      eyebrow: 'Customer research',
       title: 'What households and SHG members told us',
       // One entry per real conversation: { who: 'Household, Ballia block', when: 'Dec 2026', said: 'Short paraphrase', learned: 'What it changed' }
       conversations: [],
-      empty: '[TBD: summaries of at least five real conversations with households or SHG members — who, when, what they said, and what it changed in our design]',
     },
 
     gtm: {
-      eyebrow: 'Go-to-market',
       title: 'From a water test to a monthly swap',
       lead: 'No paid ads. Each step hands the household to someone it already knows.',
       steps: [
-        { icon: 'flask', title: 'NGO testing camps', text: 'A partner NGO runs free water-testing camps.' },
-        { icon: 'arrow', title: 'Referral', text: 'Households above the limit are referred.' },
-        { icon: 'users', title: 'SHG doorstep sale and monthly swap', text: 'Women’s self-help groups (SHGs, NRLM) sell the puck and swap it at the door, collecting the spent puck on the same visit.' },
-        { icon: 'shop', title: 'Kirana refill points', text: 'Kirana stores hold a small stock for walk-in refills.' },
-        { icon: 'megaphone', title: 'CSR and state programmes', text: 'CSR and state programmes (JJM, state water missions) for bulk orders and subsidised units for the poorest households.' },
+        { title: 'NGO testing camps', text: 'A partner NGO runs free water-testing camps.' },
+        { title: 'Referral', text: 'Households above the limit are referred.' },
+        { title: 'SHG doorstep sale and monthly swap', text: 'Women’s self-help groups (SHGs, NRLM) sell the puck and swap it at the door, collecting the spent puck on the same visit.' },
+        { title: 'Kirana refill points', text: 'Kirana stores hold a small stock for walk-in refills.' },
+        { title: 'CSR and state programmes', text: 'CSR and state programmes (JJM, state water missions) for bulk orders and subsidised units for the poorest households.' },
       ],
     },
 
     pricing: {
-      eyebrow: 'Prices and revenue',
       title: 'Return the puck, pay less',
-      lead: 'Target prices ○, to be confirmed after final costing.',
+      lead: 'Planned prices. We will confirm them after final costing.',
       options: [
         { title: 'Monthly puck, old one returned', price: '₹99 ○', note: 'Also the price of the first puck.', good: true },
         { title: 'Monthly puck, no return', price: '₹149 ○', note: 'The gap is the reason to bring the spent puck back.' },
-        { title: 'Filter unit', price: 'Free in the pilot', note: 'For NGO-referred households, CSR-funded. Unit cost ₹104–223 ○, one-time.' },
+        { title: 'Filter unit', price: 'Free in the pilot', note: 'For NGO-referred households, CSR-funded. It costs us an estimated ₹104–223 ○, once.' },
       ],
       streamsTitle: 'Revenue streams',
       streams: ['Recurring monthly pucks (the core).', 'One-time filter-unit sales.', 'Subsidised bulk contracts.'],
     },
 
     unit: {
-      eyebrow: 'Unit economics',
-      title: 'Costs: all estimates',
+      title: 'Where the money goes',
       paras: [
-        'Puck materials cost about ₹38 ○. Silver is about ₹11 ○ of that at the target loading, or ₹14–28 ○ at the current bench loading.',
-        'Not yet costed: manufacturing labour, energy for curing and silver synthesis, quality control per batch, and the return bag and QR code. [TBD: add each as its own line, or confirm it is inside the ~₹38]',
-        'Per puck we also pay about ₹17.85 ○ for the SHG margin and collection, about ₹2 ○ for transport, about ₹5 ○ for kiln co-processing (not yet quoted), about ₹15 ○ for re-tests and refunds, ₹0.50 ○ for an SMS or missed-call swap reminder, and ₹1.00 ○ for the dated swap card and Hindi report-card printing.',
-        'The filter unit costs ₹104–223 ○, one-time. [[B2B listings, Jun 2026]]',
-      ],
-      facts: [
-        { label: 'Fixed costs per year', value: '[TBD: list each fixed-cost line with its annual amount (e.g. hub rent, staff, testing equipment, travel) and the total]' },
-        { label: 'Break-even', value: 'Fixed costs ÷ ₹19.65 ○ contribution per puck. [TBD: recompute from the fixed-cost total above; the earlier estimate of about 19 ○ pucks a day (~570 ○ households) implies about ₹1.36 lakh ○ a year, which is not yet itemised]' },
-        { label: 'Pilot, year one', value: '300 ○ households × 12 × ₹19.65 ○ = ₹70,740 ○ contribution, minus fixed costs. [TBD: pilot result once fixed costs are listed]' },
-        { label: 'Cash needed', value: 'Includes ₹66,900 ○ for CSR-funded filter units. To be funded by grants and CSR. [TBD: total, recomputed with the pilot result]' },
+        'We estimate that the materials for one puck cost about ₹38 ○. Silver is around ₹11 ○ of that, and at our current bench loading it would be ₹14–28 ○. Bringing it down is the biggest single saving available.',
+        'In a pilot of 300 ○ homes, a year of pucks would leave about ₹70,740 ○ towards fixed costs. Grants and CSR would pay for the filter units, an estimated ₹66,900 ○.',
       ],
     },
 
     eol: {
-      eyebrow: 'End of life',
       title: 'What happens to a spent puck',
-      status: 'Design target ○',
       paras: [
         'Spent pucks are sealed in a return bag, QR-scanned, and aggregated at block level.',
-        'They are dried and shredded, then co-processed in a cement kiln at more than 1,400 °C ●, where the metals are bound into clinker.',
-        'No kiln operator has quoted for this yet, and leaching tests on spent pucks are still on our validation plan.',
-        'Next step ○: ask a cement company that already co-processes waste for a letter of interest. [TBD: company approached, date, and its reply]',
+        'The plan is to dry and shred them, then co-process them in a cement kiln at more than 1,400 °C ●, where the metals are bound into clinker.',
+        'We do not have a kiln partner yet, and leaching tests on spent pucks are still to come. Our next step is a letter of interest from a cement company that already co-processes waste.',
       ],
       link: 'See the life of one puck',
     },
 
     advantage: {
-      eyebrow: 'Sustainable advantage',
       title: 'Know-how and network, not secret chemistry',
       text: 'The ordered-zone design, our grafting and loading process parameters, field data from Indian groundwater, and an SHG collection network that takes years to build.',
       note: 'Intellectual property: planned patent.',
     },
 
     competition: {
-      eyebrow: 'Competition',
       title: 'How we compare',
       lead: 'Competitor prices are published retail figures. [[Checked 10 Nov 2026]]',
       columns: ['Option', 'Cost', 'What to know', 'Source'],
       rows: [
-        ['Coir-Shield (design)', '₹99 ○ a month target; filter unit free in the pilot', 'Gravity-fed, no electricity. Designed for arsenic and lead ○. Doorstep swap and take-back.', 'This site'],
+        ['Coir-Shield', 'Planned at ₹99 ○ a month; filter unit free in the pilot', 'Gravity-fed, no electricity. Designed for arsenic and lead. Doorstep swap and take-back.', 'This site'],
         ['Tata Swach gravity', '₹2,499–4,599 ●', 'Targets microbes, not arsenic.', '[[Smartprix|https://www.smartprix.com/water_purifiers/tata_swach-brand/price-2000_to_5000]]'],
         ['Electric RO (e.g. KENT Grand)', '₹11,899–12,499 ● plus about ₹5,000 ● a year for service', 'Needs power and pressure, wastes water.', '[[PriceBefore|https://www.pricebefore.com/kent-grand-ro-water-purifier-11119-ro-uv-uf-tds-m11903.html]]'],
         ['Community plants / AMRIT', 'A few paise per litre where a working plant exists', '25% ● of 577 ● West Bengal plants surveyed were defunct.', '[[VIT research publication|https://research.vit.ac.in/publication/million-dollar-arsenic-removal-plants-in-west-bengal-india-useful]]'],
@@ -780,22 +633,20 @@ export const pages = {
     },
 
     impact: {
-      eyebrow: 'Impact',
       title: 'Beyond the water',
       items: [
-        { icon: 'users', title: 'Social', text: 'Income for SHG women who sell, deliver and collect.' },
-        { icon: 'leaf', title: 'Climate', text: 'No grid demand, and an agricultural-waste feedstock.' },
-        { icon: 'coin', title: 'Cost per household', text: '₹99 × 12 = ₹1,188 ○ a year for pucks, plus a one-time ₹104–223 ○ filter unit (CSR-funded in the pilot). That works out to ~₹0.22 ○ per litre at 450 L ○ per puck.' },
+        { title: 'Social', text: 'Income for SHG women who sell, deliver and collect.' },
+        { title: 'Climate', text: 'No grid demand, and an agricultural-waste feedstock.' },
+        { title: 'Cost per household', text: 'A year of pucks would cost a home ₹1,188 ○ at the planned price. That is about ₹0.22 ○ a litre if a puck treats its designed 450 L ○.' },
       ],
     },
 
     risks: {
-      eyebrow: 'Open questions',
       title: 'What could stop us, and what we are doing about it',
       items: [
         { title: 'Replacement interval', text: 'Thirty days is a maximum, not a proven capacity. Column breakthrough tests decide it, and a shorter interval would change the price.' },
-        { title: 'Silver cost', text: 'Silver is the largest material cost. The loading is still being settled, so prices are targets.' },
-        { title: 'Iron in field water', text: 'Zone 0 must hit its iron target, or Zone 1 is exhausted early and manganese can be released.' },
+        { title: 'Silver cost', text: 'Silver is the largest material cost. The loading is still being settled, so prices may still move.' },
+        { title: 'Iron in field water', text: 'Zone 0 has to do its job, or Zone 1 is exhausted early and manganese can be released.' },
         { title: 'Trust', text: 'Households have no way to see the result. That is why the model starts with a test and plans a re-test guarantee.' },
       ],
     },
@@ -807,17 +658,15 @@ export const pages = {
     description: 'The Coir-Shield team from Jayshree Periwal International School, Jaipur: our story, mission, vision, values and members.',
 
     hero: {
-      eyebrow: 'Team',
-      title: 'Students, a bench, and a stubborn problem',
+      title: 'Four students and a stubborn problem',
       lead: 'We are a student team from Jayshree Periwal International School (JPIS), Jaipur.',
     },
 
     story: {
-      eyebrow: 'Our story',
       title: 'Why we started',
       paras: [
         'We chose arsenic and lead in Indo-Gangetic Plain groundwater because the threat is invisible, and because the households facing it are the least likely to have power or money for a conventional purifier.',
-        'We build and test the puck ourselves, and we tag every number on this site so that readers can check us.',
+        'We build and test the puck ourselves, and we link our sources so that readers can check us.',
       ],
     },
 
@@ -833,7 +682,7 @@ export const pages = {
       },
       valuesTitle: 'Values',
       values: [
-        { title: 'Evidence before claims', text: 'Every number is tagged as measured, cited or targeted.' },
+        { title: 'Evidence before claims', text: 'We say what we measured, what we read and what we are still guessing.' },
         { title: 'Honest scope', text: 'We name what the puck does not do, and why.' },
         { title: 'Design for the last mile', text: 'If it needs power, plumbing or a paid advert, it is not our design.' },
         { title: 'Finish the job', text: 'A filter is not finished until the spent puck is safely dealt with.' },
@@ -841,24 +690,22 @@ export const pages = {
     },
 
     members: {
-      eyebrow: 'Members',
       title: 'Who we are',
       list: [
         // Optional per member: resp: '…' (responsibilities) and bio: '…'
-        { name: 'Vardaan Potdar', role: 'Founder & CEO', resp: '[TBD: one line on what Vardaan actually does]' },
-        { name: 'Aradhya Tibrewalla', role: 'CTO', resp: '[TBD: one line on what Aradhya actually does]' },
-        { name: 'Swarit Garg', role: 'CFO', resp: '[TBD: one line on what Swarit actually does]' },
-        { name: 'Ayush Agarwal', role: 'COO', resp: '[TBD: one line on what Ayush actually does]' },
+        { name: 'Vardaan Potdar', role: 'Founder & CEO' },
+        { name: 'Aradhya Tibrewalla', role: 'CTO' },
+        { name: 'Swarit Garg', role: 'CFO' },
+        { name: 'Ayush Agarwal', role: 'COO' },
       ],
       coachLabel: 'Mentor / teacher adviser',
       // Set to null to hide the card.
-      coach: { name: '[TBD: mentor or teacher adviser name]', role: '[TBD: title and school or organisation]', bio: '[TBD: one line on how they help the team]' },
+      coach: null,
       schoolLabel: 'School',
       school: 'Jayshree Periwal International School (JPIS), Jaipur',
     },
 
     contact: {
-      eyebrow: 'Contact',
       title: 'Talk to us',
       text: 'Judges, mentors, SHG federations, NGOs and curious households are all welcome to write.',
       button: 'Email the team',
@@ -871,25 +718,22 @@ export const pages = {
     description: 'NGOs can register their interest in becoming a Coir-Shield distribution partner: running water-testing camps, referring households and working with self-help groups. Prototype, not yet on sale.',
 
     hero: {
-      eyebrow: 'For NGOs',
-      title: 'Register as a Coir-Shield distribution partner',
+      title: 'Bring Coir-Shield to your district',
       lead: 'If your NGO works on water, health or livelihoods in an arsenic-affected area, we would like to hear from you.',
-      notice: 'Coir-Shield is a prototype. It is not on sale yet and is not yet certified. Registering records your interest in a future pilot; it is not an order or a contract.',
+      notice: 'Coir-Shield is not on sale yet. Registering records your interest in a future pilot; it is not an order or a contract.',
     },
 
     role: {
-      eyebrow: 'What a partner does',
       title: 'Where an NGO fits',
       items: [
-        { icon: 'flask', title: 'Run water-testing camps', text: 'Test handpump and borewell water for free, so households learn what is in their own water.' },
-        { icon: 'arrow', title: 'Refer households', text: 'Offer Coir-Shield to households whose water tests above the limit.' },
-        { icon: 'users', title: 'Work with self-help groups', text: 'Connect us with SHGs who sell the puck, swap it at the door each month and collect the spent one.' },
-        { icon: 'return', title: 'Help close the loop', text: 'Support the return of spent pucks to the block aggregation point.' },
+        { title: 'Run water-testing camps', text: 'Test handpump and borewell water for free, so households learn what is in their own water.' },
+        { title: 'Refer households', text: 'Offer Coir-Shield to households whose water tests above the limit.' },
+        { title: 'Work with self-help groups', text: 'Connect us with SHGs who sell the puck, swap it at the door each month and collect the spent one.' },
+        { title: 'Help close the loop', text: 'Support the return of spent pucks to the block aggregation point.' },
       ],
     },
 
     form: {
-      eyebrow: 'Register',
       title: 'Tell us about your organisation',
       lead: 'Fill in the form and press the button. Your email app opens with the details filled in; press send there.',
       // Optional: paste the link of an online form (for example a Google Form) to send people there instead of email.
@@ -910,16 +754,15 @@ export const pages = {
       submit: 'Create registration email',
       requiredNote: 'Fields marked * are required.',
       privacy: 'This website does not store or send your details. They go only into the email you choose to send.',
-      noEmail: 'Our contact address is not published yet, so the email will open without a recipient.',
+      noEmail: 'Our address is not published yet, so your email will open without a recipient.',
     },
 
     next: {
-      eyebrow: 'What happens next',
       title: 'After you register',
       steps: [
-        { icon: 'check', title: 'We reply', text: 'A team member writes back to arrange a call.' },
-        { icon: 'users', title: 'We talk', text: 'We learn about your area and you see where the prototype stands, including what is not yet proven.' },
-        { icon: 'target', title: 'We plan a pilot together', text: 'Only after laboratory and column tests are done. Until then nothing is sold or distributed.' },
+        { title: 'We reply', text: 'A team member writes back to arrange a call.' },
+        { title: 'We talk', text: 'We learn about your area and you see where the prototype stands, including what is not yet proven.' },
+        { title: 'We plan a pilot together', text: 'Only after laboratory and column tests are done. Until then nothing is sold or distributed.' },
       ],
     },
   },

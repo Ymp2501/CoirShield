@@ -1,6 +1,6 @@
 // Checks the built site in dist/. Run: npm run build && npm run verify
-// 1. internal links resolve   2. every numeral has a provenance tag or sits in a [TBD]
-// 3. banned terms are absent   4. no nested <svg>, robots flag honoured
+// 1. internal links resolve   2. every number in content.js carries a source mark (▲ ● ○)
+// 3. no marks, status labels, placeholders or banned terms reach the site   4. structure
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,43 +58,31 @@ const ALLOW = [
   /\b(?:19|20)\d\d(?:-\d\d)?\b/g, // years: citations, competition season, copyright
 ];
 const TAG = /[▲●○]/;
-const SPOKEN_TAG = /validated measurement|literature benchmark|design target/;
-const decode = (s) =>
-  s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 
-console.log('2. Numeral scan (every numeral needs ▲ ● ○ or a [TBD])');
+console.log('2. Source marks in content.js (team-only, never shown)');
+const content = await import(join(root, 'src/content.js'));
 let numerals = 0;
-for (const f of htmlFiles) {
-  let html = readFileSync(join(dist, f), 'utf8');
-  // source citations (question numbers, dates, page numbers) are part of a ● tag, not quantities
-  html = html.replace(/<(a|span) class="src"[^>]*>[\s\S]*?<\/\1>/g, ' ');
-  html = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-  const blocks = [];
-  // text carried in attributes that people read or hear
-  // (in spoken text the tag is written out in words, which counts as a tag)
-  for (const m of html.matchAll(/\s(?:alt|aria-label|title|data-label)="([^"]*)"/g)) blocks.push({ t: m[1], spoken: true });
-  for (const m of html.matchAll(/<meta name="description" content="([^"]*)"/g)) blocks.push({ t: m[1], spoken: true });
-  // visible text, split at block-level boundaries
-  const text = html
-    .replace(/<\/?(?:p|div|li|ul|ol|dl|dt|dd|h[1-6]|td|th|tr|table|section|figure|figcaption|header|footer|nav|main|aside|button|summary|details|title|text|svg|g|caption|br)\b[^>]*>/g, '\n')
-    .replace(/<[^>]+>/g, '');
-  blocks.push(...text.split('\n').map((t) => ({ t, spoken: false })));
-  for (const { t: raw, spoken } of blocks) {
-    let b = decode(raw).replace(/\s+/g, ' ').trim();
-    if (!b) continue;
-    b = b.replace(/\[TBD[^\]]*\]/g, ' ');
-    for (const re of ALLOW) b = b.replace(re, ' ');
-    for (const m of b.matchAll(/\d[\d.,]*/g)) {
-      numerals++;
-      const after = b.slice(m.index, m.index + m[0].length + 48);
-      if (!(TAG.test(after) || (spoken && SPOKEN_TAG.test(after)))) fail(`${f}: untagged numeral "${m[0]}" in: ${b.slice(Math.max(0, m.index - 40), m.index + 60)}`);
-    }
+const walk = (v, path) => {
+  if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${path}[${i}]`));
+  if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => walk(x, `${path}.${k}`));
+  if (typeof v !== 'string' || /\.(id|href|name|type|autocomplete|externalFormUrl)$/.test(path)) return;
+  let b = v.replace(/\[\[[^\]]*\]\]/g, ' '); // citations
+  for (const re of ALLOW) b = b.replace(re, ' ');
+  for (const m of b.matchAll(/\d[\d.,]*/g)) {
+    numerals++;
+    if (!TAG.test(b.slice(m.index, m.index + m[0].length + 60))) fail(`${path}: unmarked number "${m[0]}" in: ${b.slice(Math.max(0, m.index - 30), m.index + 50)}`);
   }
-}
-console.log(`  checked ${numerals} numerals`);
+};
+walk({ pages: content.pages, zones: content.zones, charts: content.charts, lifecycle: content.lifecycle }, 'content');
+console.log(`  checked ${numerals} numbers`);
 
 /* ------------------------------------------------------- 3. banned terms */
-console.log('3. Banned terms');
+console.log('3. Labels, placeholders and banned terms');
+const LABELS = [/[▲●○]/, /\[TBD/i, /\bunvalidated\b/i, /\bpending\b/i, /design target/i, /\bto be measured\b/i, /class="status/];
+for (const f of htmlFiles) {
+  const html = readFileSync(join(dist, f), 'utf8');
+  for (const re of LABELS) if (re.test(html)) fail(`${f}: label or placeholder ${re}`);
+}
 const BANNED = [
   // names and wording
   'citize', 'boffin', 'two-stage', 'two stage', 'mercerised', 'mercerized', 'coirshield', 'coir shield', 'cartridge',
@@ -111,7 +99,6 @@ const BANNED = [
 const scanFiles = [
   ...htmlFiles.map((f) => join(dist, f)),
   ...readdirSync(join(dist, 'assets')).map((f) => join(dist, 'assets', f)),
-  join(root, 'src/content.js'),
 ];
 let hits = 0;
 for (const file of scanFiles) {

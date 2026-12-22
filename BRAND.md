@@ -21,10 +21,9 @@ Keep clear space around the lockup equal to the height of one band group. Do not
 
 | Role | Typeface | Why |
 | --- | --- | --- |
-| Display headings | Syne 700 / 800 | Existing brand face, shared with the deck and video. |
-| Numbers, labels, ▲ ● ○ tags | Space Mono 400 / 700 | Existing brand face. Fixed-width digits line numbers and their tags up. Kept to short labels and figures; full sentences are never set in it. |
-| Body text | Inter 400–700 | A screen-first sans-serif with a tall x-height, so long passages stay easy to read on low-cost phones. It is neutral, which lets the wide Syne headings carry the personality. |
-| Hindi | Mukta 600 | One of the best-drawn Devanagari web fonts; used only for Hindi lines, marked `lang="hi"`. |
+| Headings | Syne 600 | The brand face at its calmer weight. The very wide 800 is kept for the wordmark only. |
+| Everything else, including numbers | Inter 400–600 | Clear on cheap phones. Syne's old-style numerals are hard to read in data, so figures are always Inter. |
+| Hindi | Mukta 500 | Used only for Hindi lines, marked `lang="hi"`. |
 
 ## Hindi
 
@@ -35,29 +34,28 @@ Both are set in `site.nameHi` and `site.taglineHi` in `src/content.js`, written 
 
 ## Colour
 
-Light scheme on every page, set by `theme: 'light'` in `src/content.js`. The Home hero alone sits on a dark band (`darkHero: true`; set it to `false` for an all-light Home).
+Paper and deep teal. The 3D puck, with its sand, char and coir, supplies the rest of the colour.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Paper | `#FAF6EE` | Page background |
-| Surface | `#FFFFFF` | Cards |
-| Ink | `#10202A` | Text |
-| Deep teal | `#0B5C4E` | Links, buttons, labels, validated ▲ |
-| Coir brown | `#7A4A1E` | Target ○, status pills, callout edges |
-| Blue | `#1F4FA3` | Literature ● |
-| Signal teal | `#4FC3A1` | Fills and decoration only. Never text on a light background (contrast is too low). |
-| Night | `#0A0E14` | Home hero band only, with Signal teal |
-| Placeholder | `#FFF0C2` | [TBD] highlights and warnings |
+| Paper | `#F1EDE4` | Page background |
+| Tint | `#E7E1D4` | Alternate sections |
+| Ink | `#15231F` | Text |
+| Deep teal | `#0B5C4E` | The one accent: buttons, links, the key figure |
+| Night teal | `#0C2A24` | The "inside the puck" scene, closing bands, footer |
+| Coir | `#8A5A33` | Data only (dots, cost bars) |
 
-Diagrams follow the scheme of the area they sit in. The biochar zone stays dark in both, because biochar is black.
+## The puck
+
+`src/puck.js` draws it live in WebGL with no library. The three materials are built to true scale: a real coir fibre is hair-thin and a sand grain under a millimetre, so keep them small. Bigger pieces look like toys.
 
 ## Logo rules
 
 No certification-seal, government-emblem or ISI/BIS-style shapes. The mark is a plain shield outline with three bands and a drop; it carries no tick, star, ring of text or laurel.
 
-## Provenance marks
+## Source marks
 
-▲ validated · ● literature · ○ target. Shape carries the meaning, colour only supports it. Every number has exactly one.
+▲ our measurement, ● literature, ○ design figure or estimate. They live in `src/content.js` for the team and are stripped from the site. Because visitors cannot see them, any ○ number must say so in words: "designed for", "about", "we estimate", "planned".
 
 ## Voice
 
