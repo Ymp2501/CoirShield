@@ -110,7 +110,7 @@ const SCENES = {
     const held = from.map((d, i) => { const v = dirTo(mix3(d, to[i], move), 1.42), o = S.atom('O', [q[0] + v[0], q[1] + v[1], q[2] + v[2]]); S.bond(as, o); return [o, v]; });
     const v4 = dirTo(mix3([0, -1, 0.25], [0.7, 0.7, -0.35], move), 1.42), o4 = S.atom('O', mix3([-2.35, top + 0.55, 0.95], [q[0] + v4[0], q[1] + v4[1], q[2] + v4[2]], sm(u, 0.4, 0.56)));
     if (red > 0.3) S.bond(as, o4, { alpha: clamp((red - 0.3) * 2) });
-    held.forEach(([o, v], i) => { const go = i === 2 ? 0 : sm(u, i ? 0.52 : 0.7, i ? 0.66 : 0.84); if (go > 0.97) return; const a = Math.atan2(v[1], v[0]) + (i ? -0.5 : 0.5), h = S.atom('H', [o.p[0] + Math.cos(a) * (0.74 + go * 2.4), o.p[1] + Math.sin(a) * (0.74 + go * 2.4), o.p[2] + 0.25], { alpha: 1 - go }); if (go < 0.2) S.bond(o, h, { w: 0.18 }); });
+    held.forEach(([o, v], i) => { const go = sm(u, [0.7, 0.52, 0.76][i], [0.84, 0.66, 0.9][i]); if (go > 0.97) return; const a = Math.atan2(v[1], v[0]) + (i ? -0.5 : 0.5), h = S.atom('H', [o.p[0] + Math.cos(a) * (0.74 + go * 2.4), o.p[1] + Math.sin(a) * (0.74 + go * 2.4), o.p[2] + 0.25], { alpha: 1 - go }); if (go < 0.2) S.bond(o, h, { w: 0.18 }); });
     const m0 = [-2.7, top - 0.62, 0.7]; S.electron(q, m0, sm(u, 0.36, 0.46)); S.electron(q, m0, sm(u, 0.43, 0.53));
     // the two iron atoms that hold it
     const irons = [[1.38, top - 0.55, 1.15], [2.82, top - 0.55, 1.15]].map((c, i) => S.atom('Fe3', c, { label: 'Fe' }));

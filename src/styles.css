@@ -168,6 +168,7 @@ main:focus { outline: none; }
   .js .beat-atoms { padding-top: calc(74px + 33svh + 14px); }
   .js .beat-atoms .lens { top: 72px; width: 33svh; margin-left: -16.5svh; }
   .beat-atoms .atom-key { display: none; }
+  .beat-atoms .equation { font-size: 0.84rem; margin-top: 7px; }
   .beat-atoms .atom-steps p { font-size: 0.94rem; }
 }
 /* laptops with a short window: keep the text clear of the header and the jump links */

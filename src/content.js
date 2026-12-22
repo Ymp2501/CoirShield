@@ -159,7 +159,7 @@ export const zones = [
         { title: 'Manganese oxide takes two electrons', text: 'As(III) becomes As(V), called arsenate, which does carry a charge. A little manganese is let go as Mn²⁺.' },
         { title: 'Iron oxide locks it in', text: 'The arsenate binds to two iron atoms at once, through oxygen atoms they share.' },
       ],
-      equation: 'MnO₂ + H₃AsO₃ + 2H⁺ → Mn²⁺ + H₃AsO₄ + H₂O',
+      equation: ['H₃AsO₃ + MnO₂ + H⁺ → H₂AsO₄⁻ + Mn²⁺ + H₂O', '2 ≡Fe–OH + H₂AsO₄⁻ → (≡Fe–O)₂AsO₂⁻ + 2H₂O'],
       alt: 'Animated model of an uncharged arsenic molecule giving two electrons to manganese oxide, then bonding to two iron atoms on the iron oxide beside it.',
       key: [['As3', 'Arsenic, As(III)'], ['As5', 'Arsenic, As(V)'], ['Mn4', 'Manganese'], ['Fe3', 'Iron'], ['O', 'Oxygen'], ['H', 'Hydrogen']],
     },

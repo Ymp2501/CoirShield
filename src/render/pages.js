@@ -50,7 +50,7 @@ const chemistry = (z) => `
 const lens = (a) => `<figure class="lens"><canvas data-atoms="${a.scene}" role="img" aria-label="${esc(a.alt)}"></canvas></figure>`;
 const reaction = (a) => `
 <ol class="atom-steps">${a.steps.map((x) => `<li><h4>${fmt(x.title)}</h4><p>${fmt(x.text)}</p></li>`).join('')}</ol>
-<p class="equation">${esc(a.equation)}</p>
+${[a.equation].flat().map((e) => `<p class="equation">${esc(e)}</p>`).join('')}
 <ul class="atom-key">${a.key.map(([c, l]) => `<li><i style="--c:${COLOURS[c]}"></i>${fmt(l)}</li>`).join('')}</ul>
 <p class="fine model-note">${fmt(pages.home.stage.modelNote)}</p>`;
 
